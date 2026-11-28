@@ -1,0 +1,53 @@
+{
+  "box": "Box maker sample",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "date": "2026-11-24",
+  "tags": ["sample"],
+  "classes": [
+    {"key": "body", "title": "Celestial body", "note": "Anything that moves through space on its own."},
+    {"key": "planet", "title": "Planet", "note": "A body that orbits a star and has cleared its path.", "kindOf": "body"},
+    {"key": "moon", "title": "Moon", "note": "A body that orbits a planet.", "kindOf": "body"},
+    {"key": "mission", "title": "Mission", "note": "A spacecraft sent to study a body."}
+  ],
+  "relations": [
+    {"key": "orbits", "label": "orbits", "inverse": "is orbited by", "emoji": "🪐", "domain": "body", "range": "body"},
+    {"key": "visited", "label": "visited", "inverse": "was visited by", "emoji": "🚀", "domain": "mission", "range": "body"}
+  ],
+  "properties": [
+    {"name": "Diameter", "value": "number", "unit": "km", "domain": "body", "required": true},
+    {"name": "Moons", "value": "integer", "domain": "planet"},
+    {"name": "Has rings", "value": "yes_no", "domain": "planet", "preset": false},
+    {"name": "Discovered", "value": "date", "domain": "moon"},
+    {"name": "Closest approach", "value": "number", "unit": "km", "domain": "visited"}
+  ],
+  "items": [
+    {"key": "nasa-jupiter", "type": "link", "title": "Jupiter, NASA Science", "url": "https://science.nasa.gov/jupiter/", "note": "Facts and figures."},
+    {"key": "jupiter-picture", "type": "image", "title": "Jupiter and its shrunken Great Red Spot", "src": "jupiter.jpg", "date": "2014-04-21",
+     "url": "https://commons.wikimedia.org/wiki/File:Jupiter_and_its_shrunken_Great_Red_Spot.jpg",
+     "note": "NASA, ESA, and A. Simon (Goddard Space Flight Center) · Public domain · Wikimedia Commons"},
+    {"key": "jupiter", "type": "record", "title": "Jupiter", "isA": "planet", "cites": ["nasa-jupiter"], "picture": "jupiter-picture",
+     "properties": {"Diameter": 139820, "Moons": 95, "Has rings": true}},
+    {"key": "earth", "type": "record", "title": "Earth", "isA": "planet", "properties": {"Diameter": 12742, "Moons": 1, "Has rings": false}},
+    {"key": "io", "type": "record", "title": "Io", "isA": "moon", "properties": {"Diameter": 3643, "Discovered": "1610-01-08"}},
+    {"key": "the-moon", "type": "note", "title": "The Moon", "isA": "moon", "body": "Earth's only moon.", "properties": {"Diameter": 3474.8}},
+    {"key": "galileo", "type": "person", "title": "Galileo Galilei", "date": "1564-02-15", "note": "Saw Io and three other moons of Jupiter in 1610."},
+    {"key": "padua", "type": "place", "title": "Padua", "lat": 45.4064, "lng": 11.8768, "radius": 3000},
+    {"key": "juno", "type": "event", "title": "Juno arrives at Jupiter", "start": "2016-07-05T03:53:00Z", "isA": "mission"},
+    {"key": "sizes", "type": "data", "title": "Sizes compared", "csv": "Body,Diameter (km)\nJupiter,139820\nEarth,12742\nIo,3643\nMoon,3474.8"}
+  ],
+  "edges": [
+    ["io", "orbits", "jupiter"],
+    ["the-moon", "orbits", "earth"],
+    ["juno", "visited", "jupiter", {"properties": {"Closest approach": 4200}}],
+    ["galileo", "at_place", "padua", {"note": "He taught there when he saw the moons."}],
+    ["io", "related", "galileo"],
+    ["sizes", "is_source_for", "jupiter"],
+    ["galileo", "orbits", "earth", {"loose": true}]
+  ],
+  "guide": {
+    "start": "A small Box that uses every part of the spec.\n# What is in it\n- Four classes, two words, five properties.\n- One loose end: **Galileo** *orbits* Earth.",
+    "lessons": [
+      {"title": "What orbits what", "body": "Moons orbit planets.\nOpen **Io** and follow *orbits*.", "uses": ["io", "jupiter"]}
+    ]
+  }
+}
