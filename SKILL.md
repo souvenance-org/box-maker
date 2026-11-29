@@ -18,8 +18,11 @@ four), skipping what the user already said:
 - **Who learns from it:** primary school, secondary school, university, professionals.
 - **What it is for:** a course (lessons in order), a reference model of the domain, or a template to collect
   observations into (fieldwork, a lab, a family history).
-- **How big, and in which language:** small (about 25 things), medium (about 75), large (about 200); options such as
-  "Large, Dutch", the user's own language first.
+- **How big, and in which language:** small (about 25 things), medium (about 75), large (about 200). Offer the
+  user's languages: the one they write to you in first, then the others they have shown (the language of the pages
+  they gave or of the topic's own sources, their system's language), as options such as "Large, English" and
+  "Large, Dutch". The whole Box is written in the language they pick: titles, notes, relation words, property names
+  and the guide.
 - **Your sources:** "Paste the web pages I should use, one per line: an overview to follow (a museum's list of
   artists, a syllabus, an archive's index) or pages with the facts. Or none: then I use the open web and Wikidata."
   Ask it as its own question, with the options *None, use the open web* and *I'll paste URLs*; when the user picks
@@ -44,7 +47,7 @@ four), skipping what the user already said:
 - **Annotate every source.** Every fact a teacher might check gets a source: a `link` item, cited by the items that
   use it (`cites`). Cite the page the fact is on (the artist's page, the object's page), not the site's home page;
   `sources.py` prints that page's link item, with `note` "<site> · <page title> · <accessed> <date>". Key it
-  `bron-<site>-<thing>` so one site's pages group together. An overview page the user gave is a link item too, related
+  `source-<site>-<thing>` so one site's pages group together. An overview page the user gave is a link item too, related
   to the pages followed from it. An image from a site other than Commons carries the maker, the license or rights
   statement as the site gives it, and the site in `note`, the object's page in `url`.
 - Write down what you could not confirm. Leave a value out rather than guess one.
@@ -72,7 +75,7 @@ the guide, a record or two per class so Data offers **New <class>**) and stop. Y
 1. **The cast first.** Write `model.json` (box, date, classes, relations, properties, guide) and a cast: every thing the
    Box will hold, as `key`, title and class, at the planned counts. Choose what a learner at that level should meet:
    the canonical ones first, then enough variety to compare (not ten paintings by one painter). Keys are short and
-   stable (`rembrandt`, `nachtwacht`).
+   stable (`rembrandt`, `night-watch`).
 2. **Fill in parts.** Split the cast by class into parts of about 30–50 things (`people.json`, `works.json`,
    `places.json`, `events.json`, …); with subagents available, fill the parts in parallel, each given the model, the
    whole cast and `reference/spec.md`. A part writes only its own items, and edges from its items to any key in the
@@ -87,7 +90,7 @@ the guide, a record or two per class so Data offers **New <class>**) and stop. Y
    - prefer images of the period (paintings, maps, prints) to modern photos, and the museum's own scan when Commons
      has several;
    - an item with an image shows it: `"picture": "<image key>"`. Do not also relate the image to that item: the face
-     ties them, and the relation would read "De Nachtwacht ↔ De Nachtwacht" (the build drops it). Width 1280 for artworks and maps, 800 for portraits, keeps a large Box near 30–60 MB.
+     ties them, and the relation would read "The Night Watch ↔ The Night Watch" (the build drops it). Width 1280 for artworks and maps, 800 for portraits, keeps a large Box near 30–60 MB.
 4. **Tables** where the domain has numbers worth comparing (populations, fleet sizes, prices), each citing its source.
 
 ## 6. Build, fix

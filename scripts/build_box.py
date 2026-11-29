@@ -346,7 +346,7 @@ def build(spec, out_dir):
                 raise SpecError(f"relation {e}: {end!r} is not an item")
         faces = (sidecars[x].get("picture", {}).get("item"), sidecars[y].get("picture", {}).get("item"))
         if rel == "related" and (faces[0] == ids[y] or faces[1] == ids[x]):
-            continue  # the face ties them already; as a relation it reads "De Nachtwacht ↔ De Nachtwacht"
+            continue  # the face ties them already; as a relation it reads "The Night Watch ↔ The Night Watch"
         if rel in BUILTIN:
             edge(x, y, rel, note=extra.get("note"), properties=extra.get("properties"))
             continue
