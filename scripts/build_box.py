@@ -14,7 +14,7 @@ BUILTIN = {"contains_person": "👤", "at_place": "📍", "at_event": "📅", "i
            "with_person": "🏃", "parent_of": "🌳", "instance_of": "🏷️", "subclass_of": "🗂️", "cites": "📚"}
 VALUES = {"text", "integer", "number", "date", "yes_no"}
 TYPES = {"note", "link", "person", "event", "place", "record", "data", "image"}
-AGENT = "Souvenance-box-maker/1.0 (https://sunshine-it.eu/souvenance/box-maker/)"
+AGENT = "Souvenance-box-maker/1.0 (https://github.com/souvenance-org/box-maker)"
 UNSAFE = re.compile(r'[/\\:*?"<>|\x00-\x1f]')
 
 

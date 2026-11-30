@@ -7,7 +7,7 @@ Usage: commons.py search "<query>" [-n 5] [--width 1280]      what Commons has, 
 import argparse, html, json, re, sys, urllib.parse, urllib.request
 
 API = "https://commons.wikimedia.org/w/api.php"
-AGENT = "Souvenance-box-maker/1.0 (https://sunshine-it.eu/souvenance/box-maker/)"
+AGENT = "Souvenance-box-maker/1.0 (https://github.com/souvenance-org/box-maker)"
 
 
 def call(params):

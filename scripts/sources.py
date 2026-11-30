@@ -7,7 +7,7 @@ Usage: sources.py <url> [--links] [--text 4000] [--accessed geraadpleegd]"""
 import argparse, html, json, re, sys, urllib.parse, urllib.request
 from datetime import date
 
-AGENT = "Souvenance-box-maker/1.0 (https://sunshine-it.eu/souvenance/box-maker/)"
+AGENT = "Souvenance-box-maker/1.0 (https://github.com/souvenance-org/box-maker)"
 
 
 def meta(page, name):
