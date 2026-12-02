@@ -40,7 +40,7 @@ def main():
     url = meta(page, "og:url") or (canonical.group(1) if canonical else final)
     title = meta(page, "og:title") or html.unescape(re.sub(r"\s+", " ", (re.search(r"<title>(.*?)</title>", page, re.S | re.I) or [None, ""])[1])).strip()
     site = meta(page, "og:site_name") or urllib.parse.urlparse(url).netloc.removeprefix("www.")
-    out = {"item": {"type": "link", "title": f"{title} – {site}" if site.lower() not in title.lower() else title, "url": url,
+    out = {"item": {"type": "link", "title": f"{title} - {site}" if site.lower() not in title.lower() else title, "url": url,
                     "note": f"{site} · {title} · {a.accessed} {date.today().isoformat()}"},
            "description": meta(page, "og:description") or meta(page, "description"),
            "image": meta(page, "og:image"), "text": readable(page)[:a.text]}

@@ -127,6 +127,18 @@ def fetch(src, cache, key):
     return data
 
 
+def plain(v):
+    """En and em dashes as "-" and "--": a title becomes a file name, and a zip without its UTF-8 flag garbles them.
+    A URL or an image's file keeps its own (a Wikipedia page named with an en dash)."""
+    if isinstance(v, str):
+        return v if "://" in v else v.replace("—", "--").replace("–", "-")
+    if isinstance(v, list):
+        return [plain(x) for x in v]
+    if isinstance(v, dict):
+        return {k: x if k in ("src", "url") else plain(x) for k, x in v.items()}
+    return v
+
+
 def merge(specs):
     """Several specs as one: the first's box, date and guide, every list joined."""
     spec = dict(specs[0])
@@ -140,6 +152,7 @@ def merge(specs):
 
 
 def build(spec, out_dir):
+    spec = plain(spec)
     box = safe_name(spec["box"])
     stamp = spec.get("date", date.today().isoformat())
     tags = spec.get("tags", [box.lower()])

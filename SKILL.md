@@ -51,6 +51,9 @@ four), skipping what the user already said:
   to the pages followed from it. An image from a site other than Commons carries the maker, the license or rights
   statement as the site gives it, and the site in `note`, the object's page in `url`.
 - Write down what you could not confirm. Leave a value out rather than guess one.
+- Write a plain hyphen, never an en dash or em dash: "1969-1972", "Hadley-Apennine", and "--" where a dash sets a
+  phrase apart. Names become file names, and a dash outside ASCII travels badly in a zip. The build replaces any that
+  slip through, but not in a URL.
 
 ## 3. Show the model, and wait
 
@@ -61,7 +64,7 @@ Before you write any instance, show the user the model in a compact form and ask
 - the properties per class: name, type, unit, required,
 - how many of each class you plan, and the lessons' titles if it is a course.
 
-This is the step that decides the quality of the Box. Keep classes to what a learner can tell apart (about 3–10);
+This is the step that decides the quality of the Box. Keep classes to what a learner can tell apart (about 3-10);
 prefer a word with a domain and range over `related`; a number goes in a property, not in a note; a list of things is
 relations, not a property.
 
@@ -76,7 +79,7 @@ the guide, a record or two per class so Data offers **New <class>**) and stop. Y
    Box will hold, as `key`, title and class, at the planned counts. Choose what a learner at that level should meet:
    the canonical ones first, then enough variety to compare (not ten paintings by one painter). Keys are short and
    stable (`rembrandt`, `night-watch`).
-2. **Fill in parts.** Split the cast by class into parts of about 30–50 things (`people.json`, `works.json`,
+2. **Fill in parts.** Split the cast by class into parts of about 30-50 things (`people.json`, `works.json`,
    `places.json`, `events.json`, …); with subagents available, fill the parts in parallel, each given the model, the
    whole cast and `reference/spec.md`. A part writes only its own items, and edges from its items to any key in the
    cast, never to a key outside it. Each fact from a source; values not found are left out, not guessed.
@@ -84,13 +87,13 @@ the guide, a record or two per class so Data offers **New <class>**) and stop. Y
    other sources with a direct JPEG or PNG link. Licenses are the user's responsibility; still carry each image's
    author, license and page (`note`, `url`) so the user can judge. A fair sample covers the topic at the audience's
    depth, not every item:
-   - about one image for every three to four things: small Box 8–12, medium 20–30, large 50–70;
+   - about one image for every three to four things: small Box 8-12, medium 20-30, large 50-70;
    - the things a learner must *see* get one: an artwork, a building, a portrait of a key person, a map or a city
      view of the period, a document, an object; abstractions and minor figures get none;
    - prefer images of the period (paintings, maps, prints) to modern photos, and the museum's own scan when Commons
      has several;
    - an item with an image shows it: `"picture": "<image key>"`. Do not also relate the image to that item: the face
-     ties them, and the relation would read "The Night Watch ↔ The Night Watch" (the build drops it). Width 1280 for artworks and maps, 800 for portraits, keeps a large Box near 30–60 MB.
+     ties them, and the relation would read "The Night Watch ↔ The Night Watch" (the build drops it). Width 1280 for artworks and maps, 800 for portraits, keeps a large Box near 30-60 MB.
 4. **Tables** where the domain has numbers worth comparing (populations, fleet sizes, prices), each citing its source.
 
 ## 6. Build, fix
@@ -107,7 +110,7 @@ the guide, a record or two per class so Data offers **New <class>**) and stop. Y
 - **Start here:** what the Box is about, for whom, what is in it, and how to walk through it in Souvenance: Home
   keeps the shelves and the Timeline, **Connect** shows the graph (tap a thing to recenter, follow a word), **Data**
   shows the same relations as a table and each class's records, Search finds a path between two things.
-- **Lessons** (for a course): 4–8, each with a learning goal in its first line, a short explanation, two or three questions that
+- **Lessons** (for a course): 4-8, each with a learning goal in its first line, a short explanation, two or three questions that
   are answered by following relations in the Box, and `uses` naming the items it is about. A last lesson can ask the
   learner to fix the loose end or add one record with Data's **New <class>**.
 
