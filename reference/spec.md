@@ -40,7 +40,9 @@ loose end for the learner to fix. `type` (optional) puts the word on a built-in 
 
 `{"name": "Formula", "value": "text", "domain": "substance", "unit": "", "required": true, "preset": ""}`
 
-`value`: `text`, `integer`, `number`, `date` (`1969-07-16`), `yes_no`. `domain` is a class (members have it) or a
+`value`: `text`, `integer`, `number`, `date` (`1969-07-16`), `yes_no`, and four written as strings: `decimal` (an exact
+amount, `"12.011"`: use it where the digits matter, an atomic mass, a price), `money` (the same, with the currency as
+`unit`, `"EUR"`), `time` (`"09:30"`) and `duration` (ISO 8601, `"PT2H30M"`, `"P3D"`). `domain` is a class (members have it) or a
 relation key (relations made with that word have it); without one, any item may have it (a scientific name on species
 and pests alike), and it cannot be `required`. A name is one row: two classes that share a property share it this way. `required`: every member must have it, or the build is refused. A value under a name that is not in `properties` is refused too: declare every property an item or edge holds.
 One name has one type in the whole Box. Prefer a `date` to a year as an `integer` (integers show with a thousands

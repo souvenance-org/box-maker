@@ -12,7 +12,7 @@ from pathlib import Path
 
 BUILTIN = {"contains_person": "👤", "at_place": "📍", "at_event": "📅", "is_source_for": "🔗", "related": "↔️",
            "with_person": "🏃", "parent_of": "🌳", "instance_of": "🏷️", "subclass_of": "🗂️", "cites": "📚"}
-VALUES = {"text", "integer", "number", "date", "yes_no"}
+VALUES = {"text", "integer", "number", "date", "yes_no", "decimal", "money", "time", "duration"}
 TYPES = {"note", "link", "person", "event", "place", "record", "data", "image"}
 AGENT = "Souvenance-box-maker/1.0 (https://github.com/souvenance-org/box-maker)"
 UNSAFE = re.compile(r'[/\\:*?"<>|\x00-\x1f]')
@@ -83,7 +83,14 @@ def moment(value, fallback):
 def check_value(name, kind, v, where):
     ok = {"text": isinstance(v, str), "integer": isinstance(v, int) and not isinstance(v, bool),
           "number": isinstance(v, (int, float)) and not isinstance(v, bool), "yes_no": isinstance(v, bool),
-          "date": isinstance(v, str) and bool(re.fullmatch(r"-?\d{4}-\d{2}-\d{2}(T.+)?", v))}[kind]
+          "date": isinstance(v, str) and bool(re.fullmatch(r"-?\d{4}-\d{2}-\d{2}(T.+)?", v)),
+          # Written as strings (box-fixtures/Format.md §9): an exact decimal, the same as money (its unit the
+          # currency), a time of day, an ISO 8601 duration of days and smaller.
+          "decimal": isinstance(v, str) and bool(re.fullmatch(r"-?\d+(\.\d+)?", v)),
+          "money": isinstance(v, str) and bool(re.fullmatch(r"-?\d+(\.\d+)?", v)),
+          "time": isinstance(v, str) and bool(re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?", v)),
+          "duration": isinstance(v, str) and v not in ("P", "PT") and not v.endswith("T")
+          and bool(re.fullmatch(r"P(\d+D)?(T(\d+H)?(\d+M)?(\d+(\.\d+)?S)?)?", v))}[kind]
     if not ok:
         raise SpecError(f"{where}: {name} = {v!r} is not a {kind}")
 
