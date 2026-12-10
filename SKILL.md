@@ -118,4 +118,5 @@ the guide, a record or two per class so Data offers **New <class>**) and stop. Y
 
 Tell the user where the `.mem` is, the counts the script printed, the sources used, and what you left out or could
 not confirm. Opening the `.mem` on an iPhone, iPad or Mac (AirDrop, Files, Mail) unpacks it as a Box; building again
-from the same spec updates that Box.
+from the same spec updates that Box. Build into the same folder as before: the script compares with the `.mem`
+there to mark what changed, and the app takes only what is marked.

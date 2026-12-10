@@ -158,6 +158,32 @@ def merge(specs):
     return spec
 
 
+def keep_dates(target, entries, today):
+    """The app takes an item again only when its `modified` is later. So against the Box built before at the same
+    place: an item that is as it was keeps its `modified`, one that changed gets the time of this build."""
+    if not target.exists():
+        return
+    before = {}
+    with zipfile.ZipFile(target) as z:
+        names = set(z.namelist())
+        for n in names:
+            if n.endswith(".meta.json") and n[:-len(".meta.json")] in names:
+                meta = json.loads(z.read(n))
+                before[meta["id"]] = (meta, z.read(n[:-len(".meta.json")]))
+    now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    contents = dict((n, d) for n, d in entries if not isinstance(d, dict))
+    for name, meta in entries:
+        if not isinstance(meta, dict) or meta["id"] not in before:
+            continue
+        old, content = before[meta["id"]]
+        # Without a date in the spec an undated item is "created" today at every build: that is no change.
+        if today and meta["created"] == moment(None, today):
+            meta["created"] = old["created"]
+        new = json.loads(json.dumps(meta))
+        same = content == contents[name[:-len(".meta.json")]] and {**old, "modified": None} == {**new, "modified": None}
+        meta["modified"] = old["modified"] if same else now
+
+
 def build(spec, out_dir):
     spec = plain(spec)
     box = safe_name(spec["box"])
@@ -399,6 +425,7 @@ def build(spec, out_dir):
         memory["madeBy"] = spec["madeBy"]
     if spec.get("license"):
         memory["license"] = spec["license"]
+    keep_dates(target, entries, stamp if "date" not in spec else None)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         for name, data in entries + [("memory.json", json.dumps(memory, ensure_ascii=False, indent=2).encode()),
                                      ("relations.jsonl", "".join(json.dumps(e, ensure_ascii=False) + "\n" for e in edges).encode()),
