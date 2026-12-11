@@ -184,6 +184,44 @@ def keep_dates(target, entries, today):
         meta["modified"] = old["modified"] if same else now
 
 
+KINDS = ("course", "reference", "collection", "research", "talk")
+
+
+def catalogue(spec):
+    """What a catalogue asks of the Box (Format.md §2), from the spec to memory.json: summary, language, subjects,
+    audience, level (ISCED 2011, 0 to 8) and kind. One that would not read is refused, not written."""
+    said = {}
+    for key in ("summary", "audience"):
+        if key in spec:
+            if not isinstance(spec[key], str) or not spec[key].strip():
+                raise SpecError(f"{key} is not a text")
+            said[key] = spec[key].strip()
+    if "language" in spec:
+        if not isinstance(spec["language"], str) or not re.fullmatch(r"[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*", spec["language"]):
+            raise SpecError(f"language {spec['language']!r} is not a language tag such as nl or en-GB")
+        said["language"] = spec["language"]
+    if "subjects" in spec:
+        subjects = []
+        for subject in spec["subjects"] if isinstance(spec["subjects"], list) else [None]:
+            subject = {"name": subject} if isinstance(subject, str) else subject
+            if not isinstance(subject, dict) or not isinstance(subject.get("name"), str) or not subject["name"].strip():
+                raise SpecError("subjects is not a list of names, or of {name, iri}")
+            if "iri" in subject and not (isinstance(subject["iri"], str) and re.fullmatch(r"https?://[^\s<>\"]+", subject["iri"])):
+                raise SpecError(f"subject {subject['name']}: its iri is not a web address")
+            subjects.append({"name": subject["name"].strip(), **({"iri": subject["iri"]} if "iri" in subject else {})})
+        said["subjects"] = subjects
+    if "level" in spec:
+        levels = spec["level"] if isinstance(spec["level"], list) else [spec["level"]]
+        if not levels or not all(isinstance(n, int) and not isinstance(n, bool) and 0 <= n <= 8 for n in levels):
+            raise SpecError(f"level {spec['level']!r} is not ISCED 2011 levels, whole numbers from 0 to 8")
+        said["level"] = sorted(set(levels))
+    if "kind" in spec:
+        if spec["kind"] not in KINDS:
+            raise SpecError(f"kind {spec['kind']!r} is not one of {', '.join(KINDS)}")
+        said["kind"] = spec["kind"]
+    return said
+
+
 def build(spec, out_dir):
     spec = plain(spec)
     box = safe_name(spec["box"])
@@ -425,6 +463,7 @@ def build(spec, out_dir):
         memory["madeBy"] = spec["madeBy"]
     if spec.get("license"):
         memory["license"] = spec["license"]
+    memory.update(catalogue(spec))
     keep_dates(target, entries, stamp if "date" not in spec else None)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         for name, data in entries + [("memory.json", json.dumps(memory, ensure_ascii=False, indent=2).encode()),

@@ -28,6 +28,13 @@ four), skipping what the user already said:
   Ask it as its own question, with the options *None, use the open web* and *I'll paste URLs*; when the user picks
   the second, wait for the list in their next message.
 
+Keep the answers in the spec (`reference/spec.md`), so a library can catalogue the Box without asking again:
+`audience`, who learns from it, in the Box's language; `level`, the same as ISCED 2011 levels (primary school `[1]`,
+secondary school `[2, 3]`, university `[6, 7]`; leave it out for professionals); `kind`, what it is for (`course`, a
+reference model `reference`, a template to collect into `collection`); `language`, the tag of the language picked
+(`nl`, `en`); `summary`, a sentence or two on what the Box is, written once the model is approved; and `subjects`,
+the topic and its main fields by name, each with its Wikidata address when you looked it up.
+
 ## 2. Research
 
 - Find what the domain *is* before what is *in* it: its kinds of things, how they relate, what is measured about them.

@@ -12,6 +12,14 @@ making a second one. `sample/sample.json` uses every member below.
   "tags": ["biology"],                  // optional; default: the box name in lower case
   "madeBy": "Ms Jansen",                // optional; the receiver's Box becomes "<box> - <madeBy>"
   "license": "https://creativecommons.org/licenses/by/4.0/",   // optional; how others may reuse the Box: a URL or a sentence
+  "summary": "How plants make sugar from light, for a second-year class.",   // optional; what the Box is, in a sentence or two
+  "language": "en",                     // optional; the language the Box is written in, a tag such as nl or en-GB
+  "subjects": [{"name": "Photosynthesis", "iri": "http://www.wikidata.org/entity/Q11982"}, "Plants"],
+                                        // optional; what it is about: names, each with its Wikidata address when you looked it up
+  "audience": "Lower secondary school", // optional; who learns from it, in words
+  "level": [2],                         // optional; ISCED 2011: 0 early childhood, 1 primary, 2 lower secondary, 3 upper
+                                        // secondary, 4 post-secondary, 5 short-cycle tertiary, 6 bachelor, 7 master, 8 doctoral
+  "kind": "course",                     // optional; course, reference, collection, research or talk
   "classes":    [ ... ],
   "relations":  [ ... ],
   "properties": [ ... ],

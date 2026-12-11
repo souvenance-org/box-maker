@@ -1,6 +1,12 @@
 {
   "box": "Box maker sample",
   "license": "https://creativecommons.org/licenses/by/4.0/",
+  "summary": "A planet, its moons and a spacecraft that visited: a small Box that uses every part of the format.",
+  "language": "en",
+  "subjects": [{"name": "Solar System", "iri": "http://www.wikidata.org/entity/Q544"}, "Moons"],
+  "audience": "Lower secondary school",
+  "level": [2],
+  "kind": "course",
   "date": "2026-11-24",
   "tags": ["sample"],
   "classes": [
