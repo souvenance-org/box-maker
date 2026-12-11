@@ -7,6 +7,21 @@ Commons. The result is a `.mem` file: open it on an iPhone, iPad or Mac and it u
 
 ## Install
 
+### With Claude
+
+**[Add box-reader and box-maker to Claude](https://claude.ai/new?q=Install%20the%20box-reader%20and%20box-maker%20skills%20from%20https%3A%2F%2Fgithub.com%2Fsouvenance-org%2Fbox-maker)**
+
+The link opens Claude with the request written for you. Send it, and Claude puts both skills up for you to save.
+Nothing is added to your account until you save it. [box-reader](../box-reader) reads a Box and answers from it: the two go together.
+
+If the link does not fill in the request, send Claude this:
+
+> Install the box-reader and box-maker skills from https://github.com/souvenance-org/box-maker
+
+If your Claude cannot read GitHub or offer skills, install by hand.
+
+### By hand
+
 - **Claude Code:** unzip into `~/.claude/skills/` (every project) or `.claude/skills/` in a project, so that
   `~/.claude/skills/box-maker/SKILL.md` exists. Start a new session and ask for "a Box about …".
 - **Claude apps (claude.ai, desktop):** Settings › Capabilities: switch on code execution and allow network access,
