@@ -46,3 +46,5 @@ sites you give it.
 - Check the facts before you teach or publish them. Every item cites its source, so that is quick to do.
 - Images carry their maker and license; whether a license fits your use is yours to judge.
 - Building again from the same spec updates the same Box on a device rather than making a second one.
+
+More for developers: <https://sunshine-it.eu/souvenance/developers/>
