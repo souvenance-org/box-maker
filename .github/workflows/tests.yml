@@ -1,0 +1,48 @@
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3"]     # the oldest box_cli allows, and the newest
+    container: python:${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: box-maker
+      - uses: actions/checkout@v4
+        with:
+          repository: souvenance-org/box_cli
+          path: box_cli
+      - uses: actions/checkout@v4
+        with:
+          repository: souvenance-org/box-fixtures
+          path: box-fixtures
+      - name: The sample rebuilds as committed
+        # build_box.py and sample.json must still give sample/Box maker sample.mem (only exportedAt may differ).
+        run: |
+          mkdir -p "$RUNNER_TEMP/rebuilt"
+          python box-maker/scripts/build_box.py box-maker/sample/sample.json "$RUNNER_TEMP/rebuilt"
+          cd box_cli
+          python -m box_cli diff "../box-maker/sample/Box maker sample.mem" "$RUNNER_TEMP/rebuilt/Box maker sample.mem"
+      - name: The sample is a valid Box
+        working-directory: box_cli
+        run: python -m box_cli validate "../box-maker/sample/Box maker sample.mem"
+      - uses: actions/setup-node@v4
+        if: matrix.python == '3'
+        with:
+          node-version: lts/*
+      - name: box_cli's tests, which use the sample
+        if: matrix.python == '3'
+        working-directory: box_cli
+        run: python -m unittest discover -v tests
