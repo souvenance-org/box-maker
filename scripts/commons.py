@@ -12,7 +12,12 @@ AGENT = "Souvenance-box-maker/1.0 (https://github.com/souvenance-org/box-maker)"
 
 def call(params):
     url = API + "?" + urllib.parse.urlencode(params | {"format": "json", "formatversion": 2})
-    return json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": AGENT}), timeout=60))
+    answer = json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": AGENT}), timeout=60))
+    # Commons says why it gave nothing ("Search is currently too busy"). Printed as [], that reads as "no images".
+    if "error" in answer:
+        error = answer["error"]
+        sys.exit(f"Commons did not answer: {str(error.get('info') or error.get('code') or error).rstrip('.')}. Try again in a minute.")
+    return answer
 
 
 def plain(value):
@@ -47,6 +52,8 @@ def main():
     if a.mode == "search":
         found = call(props | {"generator": "search", "gsrsearch": " ".join(a.terms) + " filetype:bitmap", "gsrnamespace": 6, "gsrlimit": a.n})
         pages = sorted(found.get("query", {}).get("pages", []), key=lambda p: p.get("index", 0))
+        if not pages and found.get("warnings"):  # nothing found, and Commons has something to say about the search
+            sys.exit(f"Commons found nothing and warns: {json.dumps(found['warnings'], ensure_ascii=False)}")
     else:
         pages = []
         for i in range(0, len(a.terms), 50):
