@@ -1,0 +1,116 @@
+{
+  "box": "Box maker rooms",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "date": "2026-12-14",
+  "tags": ["sample"],
+  "summary": "The eight planets, with every member of the spec's section For every room: rules, sentences, questions, a Stack, a film and checks.",
+  "language": "en",
+  "subjects": [{"name": "Solar System", "iri": "http://www.wikidata.org/entity/Q544"}],
+  "audience": "People who write a Box with a script",
+  "level": [3],
+  "kind": "reference",
+  "classes": [
+    {"key": "body", "title": "Celestial body", "note": "Anything that moves through space on its own."},
+    {"key": "planet", "title": "Planet", "note": "A body that orbits a star and has cleared its path.", "kindOf": "body", "iri": "http://www.wikidata.org/entity/Q634"},
+    {"key": "moon", "title": "Moon", "note": "A body that orbits a planet.", "kindOf": "body", "iri": "http://www.wikidata.org/entity/Q2537"},
+    {"key": "giant", "title": "Giant planet", "note": "A planet more than 40,000 km across.",
+     "definition": {"and": [{"class": "planet"}, {"property": {"name": "Diameter", "op": "more", "value": 40000}}]}},
+    {"key": "moon-planet", "title": "Planet with a moon", "note": "A planet that some moon of this Box orbits.",
+     "definition": {"and": [{"class": "planet"}, {"some": {"relation": "inverse:orbits", "to": {"class": "moon"}}}]}}
+  ],
+  "relations": [
+    {"key": "orbits", "label": "orbits", "inverse": "is orbited by", "emoji": "🪐", "domain": "moon", "range": "planet",
+     "functional": true, "iri": "http://www.wikidata.org/prop/direct/P397"},
+    {"key": "next-to", "label": "is next to", "inverse": "is next to", "emoji": "↔️", "domain": "planet", "range": "planet", "symmetric": true},
+    {"key": "larger", "label": "is larger than", "inverse": "is smaller than", "emoji": "📏", "domain": "body", "range": "body", "transitive": true}
+  ],
+  "properties": [
+    {"name": "Diameter", "value": "number", "unit": "km", "domain": "body", "required": true, "iri": "http://www.wikidata.org/prop/direct/P2386"},
+    {"name": "Distance from the Sun", "value": "number", "unit": "million km", "domain": "planet", "required": true},
+    {"name": "Kind", "value": "choice", "choices": ["Terrestrial planet", "Gas giant"], "domain": "planet", "required": true},
+    {"name": "Has rings", "value": "yes_no", "domain": "planet"},
+    {"name": "Fact sheet", "value": "link", "domain": "planet"},
+    {"name": "Also called", "value": "text", "many": true}
+  ],
+  "items": [
+    {"key": "source-nasa-factsheet", "type": "link", "title": "NASA Planetary Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/index.html",
+     "note": "NASA NSSDCA · Planetary Fact Sheet - Metric · accessed 14 December 2026"},
+    {"key": "source-nasa-notes", "type": "link", "title": "NASA Planetary Fact Sheet Notes", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/planetfact_notes.html",
+     "note": "NASA NSSDCA · Planetary Fact Sheet Notes · accessed 14 December 2026"},
+    {"key": "jupiter-picture", "type": "image", "title": "Jupiter and its shrunken Great Red Spot", "src": "jupiter.jpg", "date": "2014-04-21",
+     "url": "https://commons.wikimedia.org/wiki/File:Jupiter_and_its_shrunken_Great_Red_Spot.jpg",
+     "note": "NASA, ESA, and A. Simon (Goddard Space Flight Center) · Public domain · Wikimedia Commons"},
+    {"key": "mercury", "type": "record", "title": "Mercury", "isA": "planet", "cites": ["source-nasa-factsheet", "source-nasa-notes"],
+     "properties": {"Diameter": 4879, "Distance from the Sun": 57.9, "Kind": "Terrestrial planet", "Has rings": false}},
+    {"key": "venus", "type": "record", "title": "Venus", "isA": "planet", "cites": ["source-nasa-factsheet", "source-nasa-notes"],
+     "properties": {"Diameter": 12104, "Distance from the Sun": 108.2, "Kind": "Terrestrial planet", "Has rings": false}},
+    {"key": "earth", "type": "record", "title": "Earth", "isA": "planet", "cites": ["source-nasa-factsheet", "source-nasa-notes"],
+     "iri": "http://www.wikidata.org/entity/Q2",
+     "properties": {"Diameter": 12756, "Distance from the Sun": 149.6, "Kind": "Terrestrial planet", "Has rings": false, "Also called": ["Terra", "the Blue Planet"]}},
+    {"key": "mars", "type": "record", "title": "Mars", "isA": "planet", "cites": ["source-nasa-factsheet", "source-nasa-notes"],
+     "properties": {"Diameter": 6792, "Distance from the Sun": 228.0, "Kind": "Terrestrial planet", "Has rings": false, "Also called": ["the Red Planet"]}},
+    {"key": "jupiter", "type": "record", "title": "Jupiter", "isA": "planet", "cites": ["source-nasa-factsheet", "source-nasa-notes"], "picture": "jupiter-picture",
+     "properties": {"Diameter": 142984, "Distance from the Sun": 778.5, "Kind": "Gas giant", "Has rings": true,
+                    "Fact sheet": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html"}},
+    {"key": "saturn", "type": "record", "title": "Saturn", "isA": "planet", "cites": ["source-nasa-factsheet", "source-nasa-notes"],
+     "properties": {"Diameter": 120536, "Distance from the Sun": 1432.0, "Kind": "Gas giant", "Has rings": true,
+                    "Fact sheet": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html"}},
+    {"key": "uranus", "type": "record", "title": "Uranus", "isA": "planet", "cites": ["source-nasa-factsheet", "source-nasa-notes"],
+     "properties": {"Diameter": 51118, "Distance from the Sun": 2867.0, "Kind": "Gas giant", "Has rings": true}},
+    {"key": "neptune", "type": "record", "title": "Neptune", "isA": "planet", "cites": ["source-nasa-factsheet", "source-nasa-notes"],
+     "properties": {"Diameter": 49528, "Distance from the Sun": 4515.0, "Kind": "Gas giant", "Has rings": true}},
+    {"key": "the-moon", "type": "record", "title": "The Moon", "isA": "moon", "cites": ["source-nasa-factsheet"], "properties": {"Diameter": 3475}},
+    {"key": "about-jupiter", "type": "note", "format": "rtf", "title": "Jupiter, the largest planet", "about": ["jupiter"], "cites": ["source-nasa-factsheet"],
+     "body": "Jupiter is the largest of the eight planets: 142,984 km across at its equator, more than eleven times the Earth.\n# How far away\nIt orbits the Sun at 778.5 million km, five times as far as the Earth.\n- It is a **gas giant**, as NASA's fact sheet calls the four outer planets.\n- It has rings, though far fainter than those of *Saturn*."}
+  ],
+  "edges": [
+    ["the-moon", "orbits", "earth"],
+    ["mercury", "next-to", "venus"],
+    ["venus", "next-to", "earth"],
+    ["earth", "next-to", "mars"],
+    ["mars", "next-to", "jupiter"],
+    ["jupiter", "next-to", "saturn"],
+    ["saturn", "next-to", "uranus"],
+    ["uranus", "next-to", "neptune"],
+    ["jupiter", "larger", "saturn"],
+    ["saturn", "larger", "uranus"],
+    ["earth", "larger", "the-moon"]
+  ],
+  "sentences": [
+    ["moon", "orbits", "exactly", 1, "planet"],
+    ["moon", "orbits", "only", "planet"]
+  ],
+  "never": [["planet", "moon"]],
+  "questions": [
+    {"key": "far-planets", "expression": {"and": [{"class": "planet"}, {"property": {"name": "Distance from the Sun", "op": "more", "value": 1000}}]}},
+    {"key": "next-to-earth", "expression": {"and": [{"class": "planet"}, {"or": [{"value": {"relation": "next-to", "to": {"thing": "earth"}}}, {"value": {"relation": "inverse:next-to", "to": {"thing": "earth"}}}]}]}},
+    {"key": "small-with-a-moon", "expression": {"and": [{"class": "planet"}, {"class": "moon-planet"}, {"not": {"class": "giant"}}]}}
+  ],
+  "stack": [
+    {"cover": "Box maker rooms", "subtitle": "Eight planets, said for every room", "picture": "jupiter-picture"},
+    {"words": "The giant planets", "body": "Four planets are more than 40,000 km across. Tap here for the rule.", "picture": "jupiter",
+     "goesTo": {"room": "data", "view": "rules"}},
+    {"show": ["jupiter", "saturn"], "title": "The two largest"},
+    {"words": "Neighbours", "body": "Earth is next to Venus and Mars. Tap here to see it in the middle.",
+     "goesTo": {"room": "connect", "view": "graph", "at": "earth"}},
+    {"end": "Which planet would you visit?", "title": "Your turn"}
+  ],
+  "film": ["jupiter-picture"],
+  "checks": [
+    {"says": "Four planets are giant planets", "count": {"class": "giant"}, "is": 4},
+    {"says": "Earth is next to two planets", "is": 2,
+     "count": {"and": [{"class": "planet"}, {"or": [{"value": {"relation": "next-to", "to": {"thing": "earth"}}}, {"value": {"relation": "inverse:next-to", "to": {"thing": "earth"}}}]}]}},
+    {"says": "Jupiter is the largest planet", "most": ["planet", "Diameter"], "is": "jupiter"},
+    {"says": "Mercury is the smallest planet", "least": ["planet", "Diameter"], "is": "mercury"},
+    {"says": "The median planet is 31,142 km across", "figure": ["planet", "Diameter", "median"], "is": 31142},
+    {"says": "The median planet is smaller than the mean", "figure": ["planet", "Diameter", "median"],
+     "less": {"figure": ["planet", "Diameter", "mean"]}},
+    {"says": "Jupiter orbits at 778.5 million km", "value": ["jupiter", "Distance from the Sun"], "is": 778.5}
+  ],
+  "guide": {
+    "start": "A small Box that uses every member of the spec's section For every room.\n# What is in it\n- Eight planets and the Moon, with NASA's figures.\n- Two rules, two sentences, three questions, a Stack of five Sheets and a film.",
+    "lessons": [
+      {"title": "What is a giant", "body": "Goal: read a rule.\nOpen Data and switch to **Rules**: a *Giant planet* is a planet more than 40,000 km across.\n- Which four planets does the rule find?", "uses": ["jupiter", "about-jupiter"]}
+    ]
+  }
+}
