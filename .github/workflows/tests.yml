@@ -28,16 +28,18 @@ jobs:
         with:
           repository: souvenance-org/box-fixtures
           path: box-fixtures
-      - name: The sample rebuilds as committed
-        # build_box.py and sample.json must still give sample/Box maker sample.mem (only exportedAt may differ).
+      - name: The samples rebuild as committed
+        # build_box.py and each spec must still give the committed .mem (only exportedAt may differ).
         run: |
           mkdir -p "$RUNNER_TEMP/rebuilt"
           python box-maker/scripts/build_box.py box-maker/sample/sample.json "$RUNNER_TEMP/rebuilt"
+          python box-maker/scripts/build_box.py box-maker/sample/rooms.json "$RUNNER_TEMP/rebuilt"
           cd box_cli
           python -m box_cli diff "../box-maker/sample/Box maker sample.mem" "$RUNNER_TEMP/rebuilt/Box maker sample.mem"
-      - name: The sample is a valid Box
+          python -m box_cli diff "../box-maker/sample/Box maker rooms.mem" "$RUNNER_TEMP/rebuilt/Box maker rooms.mem"
+      - name: The samples are valid Boxes
         working-directory: box_cli
-        run: python -m box_cli validate "../box-maker/sample/Box maker sample.mem"
+        run: python -m box_cli validate "../box-maker/sample/Box maker sample.mem" "../box-maker/sample/Box maker rooms.mem"
       - uses: actions/setup-node@v4
         if: matrix.python == '3'
         with:

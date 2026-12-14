@@ -39,7 +39,7 @@ sites you give it.
 | `scripts/build_box.py` | Turns the spec into the `.mem`; refuses a spec that would make a broken Box |
 | `scripts/sources.py` | Reads a web page as an annotated source, and follows an overview page's links |
 | `scripts/commons.py` | Finds images on Wikimedia Commons, with maker and license |
-| `sample/` | A small spec that uses every part of the format, and the Box it makes |
+| `sample/` | Two small specs that between them use every part of the spec, and the Boxes they make |
 
 ## Good to know
 

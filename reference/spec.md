@@ -3,7 +3,7 @@
 One JSON file, or several: `scripts/build_box.py spec.json [part.json …] <out-dir>` makes `<box>.mem`, the first
 file giving `box`, `date` and `guide` and every list joined, so parts can be filled apart. Every `key` is yours, unique in
 the spec, and stable: building again with the same box name and keys updates the same Box on a device instead of
-making a second one. `sample/sample.json` uses every member below.
+making a second one. `sample/sample.json` uses every member below up to *For every room*, and `sample/rooms.json` every member of that section.
 
 ```json
 {
@@ -86,3 +86,164 @@ becomes "0 · Begin hier"). A reader finds the guide by these numbers: the RTF n
 "uses": ["light-reactions", "chlorophyll"]}]`, numbered "1 · …" in order, each related to what it `uses` by the word
 *explains*. In `start` and `body` a line is a paragraph; the first is the lede; a line starting with `# ` is a heading,
 `- ` a bullet; `**bold**`, `*italic*`.
+
+## For every room
+
+`sample/rooms.json` uses every member of this section. Not built yet: the report, `--strict`, `without` and the
+level's measures, at the end.
+
+A Box made from the members above fills Home and Connect. These fill the other rooms (Data's Charts, Statistics and
+Rules, Model's Sentences, Ask, the Stack, the film) and say what a catalogue asks of the Box.
+
+### The Box in a catalogue
+
+```json
+"summary": "How a plant makes sugar from light, water and air, for a second-year biology class.",
+"language": "en",                                   // BCP 47: the language the whole Box is written in
+"subjects": [{"name": "Photosynthesis"}],           // each may have "iri", an http(s) URL that names it elsewhere
+"audience": "Second-year secondary school pupils",
+"level": [2],                                       // ISCED 2011, 0 to 8
+"kind": "course"                                    // course, reference, collection, research or talk
+```
+
+All optional; written into `memory.json` as `box-fixtures/Format.md` §2 reads them. `level` is also what the build
+holds the Box's texts to (SKILL.md §10): 1 primary, 2 lower secondary, 3 upper secondary, 4 post-secondary
+non-tertiary, 5 short-cycle tertiary, 6 bachelor, 7 master, 8 doctoral.
+
+### Names elsewhere
+
+`"iri": "http://www.wikidata.org/entity/Q…"` on a class, an item, a relation or a property: its name in the
+vocabulary or data set it came from. The app, the RO-Crate and the OWL export say the two are the same, and a later
+import finds the thing by it. Only an address you looked up: never one from memory.
+
+### Classes, told and defined
+
+A class is written as a `class` item (Format.md §3), no longer as a note. One with a `definition` has no told
+members: it is whatever meets its set expression, and Data › Rules shows it. `isA` naming a defined class is refused.
+A relation's `domain` or `range` may be a defined class: the definition decides who may have the word.
+
+`{"key": "organic-substance", "title": "Organic substance", "note": "A substance built on carbon.",
+"definition": {"and": [{"class": "substance"}, {"property": {"name": "Organic", "op": "is", "value": true}}]}}`
+
+Name a defined class with a noun that reads after "A … is exactly".
+
+### Set expressions
+
+A tree over the spec's own keys. A definition, a question and a check are each one.
+
+| Part | Holds for |
+|---|---|
+| `{"class": "substance"}` | a member of the class, directly or through `kindOf` |
+| `{"thing": "atp"}` | that one item |
+| `{"oneOf": ["atp", "nadph"]}` | one of those items |
+| `{"and": [..]}`, `{"or": [..]}`, `{"not": x}` | as they read |
+| `{"property": {"name": "Carbon atoms", "op": "more", "value": 3}}` | a thing whose value compares so. `op`: `is`, `less`, `more`, `between` (with `to`, the far end), `contains`, `empty` (has no value) |
+| `{"some": {"relation": "produces", "to": x}}` | a thing with that word to something meeting `x`. Also `only`, `value` (`to` a `thing`), and with `"n"`: `atLeast`, `atMost`, `exactly` |
+
+`"relation": "inverse:produces"` reads the word from its other end; a built-in type (`cites`, `at_place`) is a word
+too. An expression starts with the class it is asked of:
+`{"and": [{"class": "process"}, {"some": {"relation": "produces", "to": {"thing": "oxygen"}}}]}`.
+
+The build answers an expression as the app does, from what the spec tells and no further. A thing without a value is
+found by `empty` and by no other comparison. A word is read the way its relation was written, a symmetric one too:
+ask it both ways with `or` and `inverse:`.
+
+### How a word behaves
+
+On a relation, each `true` or left out: `symmetric` (reads the same both ways: "is confused with"), `transitive`
+(passes along: "builds on"), `functional` (a thing has it to one other at most).
+
+### Choices, links, several values
+
+`{"name": "State", "value": "choice", "choices": ["Solid", "Liquid", "Gas"], "domain": "substance"}`: text that is
+one of the row's choices, in the order offered. A value outside them is refused. A choice is what Charts puts across
+and what a box plot compares, so a class to compare needs one. `"value": "link"` is a web address. `"many": true`
+lets a member have several values, written as a list.
+
+### Articles
+
+A `note` item with `"format": "rtf"` is an article: `body` in the guide's markup (the first line the lede, `# ` a
+heading, `- ` a bullet, `**bold**`, `*italic*`), written as `<title>.rtf` like a lesson, without a number. `about`
+names the items it explains, related by *explains*. It may cite sources as any item does.
+
+`{"key": "about-chlorophyll", "type": "note", "format": "rtf", "title": "Chlorophyll: why leaves are green",
+"about": ["chlorophyll"], "cites": ["source-wikipedia-chlorophyll"], "body": "…"}`
+
+An RTF note shows text only. A figure is the picture of the item the article is about; a formula is written as text
+("6 CO2 + 6 H2O → C6H12O6 + 6 O2").
+
+### sentences, never
+
+What the model says of every member of a class, shown in Model › Sentences.
+
+`"sentences": [["process", "produces", "some", "substance"], ["cell", "contains", "atLeast", 1, "organelle"]]`: from
+a class, a relation key of the spec, how many (`some`, `only`, `value`, or `atLeast`, `atMost`, `exactly` followed by
+a number), to a class (to an item with `value`). A sentence that a member of the class does not meet is refused: with
+`some`, every member needs one.
+
+`"never": [["process", "substance"]]`: no thing is both. A thing told to be both is refused.
+
+### questions
+
+`"questions": [{"key": "makes-oxygen", "expression": { … }}]`: questions for Ask that travel with the Box. The app
+words each from its expression. The build counts the answer; a question that finds nothing, or every member of its
+class, is refused: nobody learns from it.
+
+### stack, film
+
+The Box's Stack, a slide show of its own things, in order:
+
+```json
+"stack": [
+  {"cover": "Photosynthesis", "subtitle": "From light to sugar in six steps", "picture": "leaf"},
+  {"words": "Where it happens", "body": "Every green cell has dozens of chloroplasts.", "picture": "chloroplast"},
+  {"show": ["chlorophyll", "thylakoid", "stroma"], "title": "Inside a chloroplast"},
+  {"words": "Compare them", "body": "Tap here for the chart.", "goesTo": {"room": "data", "view": "charts"}},
+  {"end": "What would a leaf do in green light?"}
+]
+```
+
+`show` takes one to four items; `end` may have a `title` that names its Sheet. `goesTo` opens a place in the app from
+the card: `{"item": "chlorophyll"}`, or this Box in a `room` with an optional `view`, and `at` an item where the room
+has a middle:
+
+| `room` | `view` | `at` |
+|---|---|---|
+| `connect` | `graph`, `table` | yes |
+| `data` | `fields`, `charts`, `statistics`, `rules` | no |
+| `model` | | no |
+| `box` | `story`, `stack`, `gallery`, `map`, `list` | yes |
+
+`"film": ["leaf", "chloroplast", …]`: images, in the order they play; the app's own film has six. Without it the
+first six by date play.
+
+### checks
+
+What the guide, the articles and the Stack say of the Box's own data, said once more so the build can hold it. A
+check that fails stops the build: the text is wrong or the data is.
+
+```json
+"checks": [
+  {"says": "Two processes produce ATP", "is": 2,
+   "count": {"and": [{"class": "process"}, {"some": {"relation": "produces", "to": {"thing": "atp"}}}]}},
+  {"says": "Glucose has the most carbon atoms", "most": ["substance", "Carbon atoms"], "is": "glucose"},
+  {"says": "The median leaf is smaller than the mean", "figure": ["leaf-sample", "Area", "median"],
+   "less": {"figure": ["leaf-sample", "Area", "mean"]}},
+  {"says": "Chlorophyll a absorbs at 430 nm", "value": ["chlorophyll-a", "Absorption peak"], "is": 430}
+]
+```
+
+One of `count` (how many things meet an expression), `figure` (a class, a number property, and `count`, `sum`,
+`mean`, `median`, `min`, `max` or `deviation`), `most` or `least` (the item with the largest or smallest value) and
+`value` (an item's own value); compared by `is`, `less` or `more` with a value or another of the four. Numbers are
+compared to the digits written. Figures are computed as the app's Statistics computes them: a median between the two
+middle values, the standard deviation of a sample (divided by n - 1).
+
+### without, and the report
+
+**Not built yet.** The build prints what each room of the app gets, a line a room, and with `--strict` refuses a Box under the floor of
+its size (SKILL.md §9). A room the topic has nothing for is left out on purpose, with the reason:
+
+`"without": {"map": "Photosynthesis happens in every leaf: there is no place to show."}`
+
+With `level` given, the report also lists the notes, articles and lessons shorter than the level asks.
