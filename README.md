@@ -28,7 +28,7 @@ If your Claude cannot read GitHub or offer skills, install by hand.
 - **Claude Code:** unzip into `~/.claude/skills/` (every project) or `.claude/skills/` in a project, so that
   `~/.claude/skills/box-maker/SKILL.md` exists. Start a new session and ask for "a Box about …".
 - **Claude apps (claude.ai, desktop):** Settings › Capabilities: switch on code execution and allow network access,
-  then upload the zip under Skills.
+  then upload [the zip](https://github.com/souvenance-org/box-maker/archive/refs/tags/1.1.0.zip) under Skills.
 - **Codex:** put the folder in `~/.agents/skills/` (every project) or `.agents/skills/` in a repository, so that
   `~/.agents/skills/box-maker/SKILL.md` exists.
 - **ChatGPT:** Plugins › Skills › Add › Upload from your computer. Skills are on the Business, Enterprise, Healthcare
