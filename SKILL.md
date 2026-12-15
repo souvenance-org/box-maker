@@ -16,8 +16,9 @@ Box with one sentence a thing and one property is a list, however many things it
 
 ## 1. Ask, once
 
-Without a topic, ask for it first, in a sentence. Then ask these four in a single round (AskUserQuestion takes at most
-four), skipping what the user already said:
+Without a topic, ask for it first, in a sentence. Then ask these four in a single round, skipping what the user
+already said. With a tool that puts questions to the user as choices, use it (Claude's AskUserQuestion takes at most
+four); without one, ask them in one message, numbered, each with its options:
 
 - **Who learns from it:** the level of education, by ISCED 2011. Offer primary, lower secondary, upper secondary and
   bachelor's; another (vocational, master's, doctoral, professionals, the general public) they type. It decides what

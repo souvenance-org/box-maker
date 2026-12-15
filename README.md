@@ -1,9 +1,12 @@
 # Box maker
 
-A Claude skill that makes a [Souvenance](https://sunshine-it.eu/souvenance/) Box about any topic: it asks who the Box
-is for, shows you the model (the kinds of things, the words that relate them, the values they carry), and when you
-say so fills it from the web and from pages you give it, with every fact cited and a sample of images from Wikimedia
-Commons. The result is a `.mem` file: open it on an iPhone, iPad or Mac and it unpacks as a Box.
+An agent skill, in the open [Agent Skills](https://agentskills.io) format, that makes a
+[Souvenance](https://sunshine-it.eu/souvenance/) Box about any topic. It was written for Claude and tried there; Codex
+and ChatGPT read the same folder.
+
+It asks who the Box is for, shows you the model (the kinds of things, the words that relate them, the values they
+carry), and when you say so fills it from the web and from pages you give it, with every fact cited and a sample of
+images from Wikimedia Commons. The result is a `.mem` file: open it on an iPhone, iPad or Mac and it unpacks as a Box.
 
 ## Install
 
@@ -26,20 +29,28 @@ If your Claude cannot read GitHub or offer skills, install by hand.
   `~/.claude/skills/box-maker/SKILL.md` exists. Start a new session and ask for "a Box about …".
 - **Claude apps (claude.ai, desktop):** Settings › Capabilities: switch on code execution and allow network access,
   then upload the zip under Skills.
+- **Codex:** put the folder in `~/.agents/skills/` (every project) or `.agents/skills/` in a repository, so that
+  `~/.agents/skills/box-maker/SKILL.md` exists.
+- **ChatGPT:** Plugins › Skills › Add › Upload from your computer. Skills are on the Business, Enterprise, Healthcare
+  and Edu plans, and a workspace's admin can switch uploading off.
+- **Another agent that reads Agent Skills:** put the folder where that agent looks for skills.
 
-The skill needs Python 3 (standard library only) and network access to Wikidata, Wikipedia, Wikimedia Commons and the
-sites you give it.
+Outside Claude the skill has not been tried yet. `evals/prompts.md` has three Boxes to ask for first.
+
+The skill needs an agent that can run Python 3 (standard library only) and reach Wikidata, Wikipedia, Wikimedia
+Commons and the sites you give it. Where it can do neither, it can write the spec but not build the `.mem`.
 
 ## What is in it
 
 | File | What |
 |---|---|
 | `SKILL.md` | The skill: the questions, the research rules, the model, filling, checking, handing over |
-| `reference/spec.md` | The domain spec Claude writes, one JSON file or several parts |
+| `reference/spec.md` | The domain spec the agent writes, one JSON file or several parts |
 | `scripts/build_box.py` | Turns the spec into the `.mem`; refuses a spec that would make a broken Box |
 | `scripts/sources.py` | Reads a web page as an annotated source, and follows an overview page's links |
 | `scripts/commons.py` | Finds images on Wikimedia Commons, with maker and license |
 | `sample/` | Two small specs that between them use every part of the spec, and the Boxes they make |
+| `evals/prompts.md` | Three Boxes to ask for after a change to the skill, and what to check in each |
 
 ## Good to know
 
