@@ -17,14 +17,14 @@ jobs:
         python: ["3.9", "3"]     # the oldest box_cli allows, and the newest
     container: python:${{ matrix.python }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: box-maker
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: souvenance-org/box_cli
           path: box_cli
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: souvenance-org/box-fixtures
           path: box-fixtures
@@ -40,7 +40,7 @@ jobs:
       - name: The samples are valid Boxes
         working-directory: box_cli
         run: python -m box_cli validate "../box-maker/sample/Box maker sample.mem" "../box-maker/sample/Box maker rooms.mem"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: matrix.python == '3'
         with:
           node-version: lts/*
