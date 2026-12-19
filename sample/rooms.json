@@ -9,6 +9,8 @@
   "audience": "People who write a Box with a script",
   "level": [3],
   "kind": "reference",
+  "size": "small",
+  "without": {"map": "The planets have no place on a map of the Earth.", "timeline": "No planet has a day of its own."},
   "classes": [
     {"key": "body", "title": "Celestial body", "note": "Anything that moves through space on its own."},
     {"key": "planet", "title": "Planet", "note": "A body that orbits a star and has cleared its path.", "kindOf": "body", "iri": "http://www.wikidata.org/entity/Q634"},
@@ -60,6 +62,8 @@
     {"key": "neptune", "type": "record", "title": "Neptune", "isA": "planet", "cites": ["source-nasa-factsheet", "source-nasa-notes"],
      "properties": {"Diameter": 49528, "Distance from the Sun": 4515.0, "Kind": "Gas giant", "Has rings": true}},
     {"key": "the-moon", "type": "record", "title": "The Moon", "isA": "moon", "cites": ["source-nasa-factsheet"], "properties": {"Diameter": 3475}},
+    {"key": "planets-compared", "type": "data", "title": "The planets compared", "rows": "planet", "cites": ["source-nasa-factsheet"],
+     "csv": "Planet,Diameter (km),Distance from the Sun (million km)\nMercury,4879,57.9\nVenus,12104,108.2\nEarth,12756,149.6\nMars,6792,228.0\nJupiter,142984,778.5\nSaturn,120536,1432.0\nUranus,51118,2867.0\nNeptune,49528,4515.0"},
     {"key": "about-jupiter", "type": "note", "format": "rtf", "title": "Jupiter, the largest planet", "about": ["jupiter"], "cites": ["source-nasa-factsheet"],
      "body": "Jupiter is the largest of the eight planets: 142,984 km across at its equator, more than eleven times the Earth.\n# How far away\nIt orbits the Sun at 778.5 million km, five times as far as the Earth.\n- It is a **gas giant**, as NASA's fact sheet calls the four outer planets.\n- It has rings, though far fainter than those of *Saturn*."}
   ],
@@ -103,12 +107,13 @@
     {"says": "Jupiter is the largest planet", "most": ["planet", "Diameter"], "is": "jupiter"},
     {"says": "Mercury is the smallest planet", "least": ["planet", "Diameter"], "is": "mercury"},
     {"says": "The median planet is 31,142 km across", "figure": ["planet", "Diameter", "median"], "is": 31142},
+    {"says": "A quarter of the planets are under 10,776 km across", "figure": ["planet", "Diameter", "q1"], "is": 10776},
     {"says": "The median planet is smaller than the mean", "figure": ["planet", "Diameter", "median"],
      "less": {"figure": ["planet", "Diameter", "mean"]}},
     {"says": "Jupiter orbits at 778.5 million km", "value": ["jupiter", "Distance from the Sun"], "is": 778.5}
   ],
   "guide": {
-    "start": "A small Box that uses every member of the spec's section For every room.\n# What is in it\n- Eight planets and the Moon, with NASA's figures.\n- Two rules, two sentences, three questions, a Stack of five Sheets and a film.",
+    "start": "A small Box that uses every member of the spec's section For every room.\n# What is in it\n- Eight planets and the Moon, with NASA's figures.\n- Two rules, two sentences, three questions, a table, a Stack of five Sheets and a film.",
     "lessons": [
       {"title": "What is a giant", "body": "Goal: read a rule.\nOpen Data and switch to **Rules**: a *Giant planet* is a planet more than 40,000 km across.\n- Which four planets does the rule find?", "uses": ["jupiter", "about-jupiter"]}
     ]

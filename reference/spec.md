@@ -79,6 +79,19 @@ The middle is a relation key or a built-in type: `contains_person` (shows → a 
 `at_event` (is part of → an event), `is_source_for`, `related`, `with_person`, `parent_of`, `instance_of` (is a),
 `subclass_of` (is a kind of), `cites`. `isA` and `cites` on an item make those edges for you.
 
+**A value's source.** A `cites` edge whose properties name a `property` is the source of that one value
+(`../box-fixtures/Format.md`, a value's source): `["colombia", "cites", "source-wikidata", {"properties": {"property":
+"Production", "address": "https://www.wikidata.org/wiki/Q739", "read": "2026-12-18", "year": 2023}}]`. The item has a
+value for the property; `address` is where it was read (http/https), `read` the day, `year` (a whole number) the year
+it applies to. One such edge a value.
+
+**Doubts.** After the counts the build prints `doubt:` lines: what a quality gate of the app's Box maker would take
+out (an unused word, an empty class, a kind or a phrase posing as a thing, a thing that cites nothing, one thing
+twice, a word joining most pairs of its classes (both of five members or more), a day on 1 January, a property under
+40% of its class (none of a class of one or two), a class with members and no property (a table's class aside), a
+number a thousand times off its class's median or a date to come (without a source of its own), a symmetric word told
+from both ends, filler openings and notes that only say the title). The Box is built all the same.
+
 ## guide
 
 `start`: the text of the **Start here** note, titled "0 · Start here"; `title` names it in the Box's language ("Begin hier"
@@ -89,8 +102,7 @@ becomes "0 · Begin hier"). A reader finds the guide by these numbers: the RTF n
 
 ## For every room
 
-`sample/rooms.json` uses every member of this section. Not built yet: the report, `--strict`, `without` and the
-level's measures, at the end.
+`sample/rooms.json` uses every member of this section.
 
 A Box made from the members above fills Home and Connect. These fill the other rooms (Data's Charts, Statistics and
 Rules, Model's Sentences, Ask, the Stack, the film) and say what a catalogue asks of the Box.
@@ -234,16 +246,54 @@ check that fails stops the build: the text is wrong or the data is.
 ```
 
 One of `count` (how many things meet an expression), `figure` (a class, a number property, and `count`, `sum`,
-`mean`, `median`, `min`, `max` or `deviation`), `most` or `least` (the item with the largest or smallest value) and
-`value` (an item's own value); compared by `is`, `less` or `more` with a value or another of the four. Numbers are
-compared to the digits written. Figures are computed as the app's Statistics computes them: a median between the two
-middle values, the standard deviation of a sample (divided by n - 1).
+`mean`, `median`, `q1`, `q3`, `min`, `max` or `deviation`), `most` or `least` (the item with the largest or smallest
+value) and `value` (an item's own value); compared by `is`, `less` or `more` with a value or another of the four.
+Numbers are compared to the digits written. Figures are computed as the app's Statistics computes them: the median
+and the quartiles between two neighbours in proportion (a spreadsheet's `QUARTILE.INC`), the standard deviation of a
+sample (divided by n - 1). What the build cannot compute (an interval, a t, a p) is no check: hold it with a script
+of your own.
 
-### without, and the report
+### size, without, and the report
 
-**Not built yet.** The build prints what each room of the app gets, a line a room, and with `--strict` refuses a Box under the floor of
-its size (SKILL.md §9). A room the topic has nothing for is left out on purpose, with the reason:
+The build ends by saying what each room of the app gets, a line a room, against the floor of the Box's size
+(SKILL.md §9), and with `level` given which notes, articles and lessons are shorter than that level asks (§10):
 
-`"without": {"map": "Photosynthesis happens in every leaf: there is no place to show."}`
+```
+rooms of a small course:
+  Home › Gallery          4 pictures  --  under: 8 asked
+  Home › Map              0 places  --  left out: Statistics has no places.
+  Ask                     5 questions  --  ok
+texts for ISCED 6: 1 under their measure
+  article about-median: 212 words, 350 asked
+```
 
-With `level` given, the report also lists the notes, articles and lessons shorter than the level asks.
+`build_box.py --strict …` refuses a Box with a room under its floor or a text under its measure, and writes nothing.
+
+`"size": "small"` (or `medium`, `large`) says which floor counts. Without it the things decide, a thing being an item
+with `isA`: fewer than 50 is small, fewer than 140 medium.
+
+`"rows": "leaf-sample"` on a `data` item names the class whose records are the table's rows. Rows are what Charts
+and Statistics compare; they are not counted as things in `connect` and `sources`, their notes are not measured, and
+they do not make the Box larger.
+
+`"without": {"map": "Photosynthesis happens in every leaf: there is no place to show."}` leaves a room out on
+purpose, with the reason; `--strict` then lets it be. The rooms: `story`, `articles`, `gallery`, `timeline`, `map`,
+`connect`, `records`, `charts`, `tables`, `rules`, `sentences`, `never`, `ask`, `stack`, `film`, `learn`, `sources`.
+
+How a room is counted:
+
+- `story` and `articles` ask lessons and articles of a `course` only; any other Box needs Start here.
+- `timeline`: items with a `date` or `start` of their own, not links, images and tables.
+- `connect`: relations between two things that are no rows, not `instance_of`, `subclass_of` and `cites`.
+- `never` has no floor: a count cannot tell a pair worth saying from one that is true of any two classes.
+- `records`: classes with five records or more; a column is a property that four of them in five have.
+- `charts`: the class with the most members that have a `choice` or `yes_no` value and two amounts (`integer`,
+  `number`, `decimal`, `money`).
+- `rules`: defined classes that find some of the class their definition starts with, and not all of it.
+- `film`: the `film`, or without one the Box's first six pictures.
+- `learn`, of a `course` only: what the app's Learn finds by the names in `reference/course-names.json`, in any of
+  their languages. A concept is a thing of a class with the property Understood, an exercise has a Question and an
+  Answer, a mistake a Mistake and a Correction; to explain are *builds on* and *is confused with* between concepts.
+- The texts (a `talk`'s points aside) are measured for the lowest `level`, at their lower end: the `note` of a thing that is no row in
+  sentences, an article and a lesson in words. A sentence ends at an end mark and a space, unless a small letter
+  follows ("e.g. the mean").

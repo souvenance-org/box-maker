@@ -1,0 +1,14 @@
+{
+  "Understood": {"en": "Understood", "da": "Forstået", "de": "Verstanden", "es": "Entendido", "fi": "Ymmärretty", "fr": "Compris", "it": "Capito", "nb": "Forstått", "nl": "Begrepen", "pt-PT": "Compreendido", "sv": "Förstått"},
+  "Week": {"en": "Week", "da": "Uge", "de": "Woche", "es": "Semana", "fi": "Viikko", "fr": "Semaine", "it": "Settimana", "nb": "Uke", "nl": "Week", "pt-PT": "Semana", "sv": "Vecka"},
+  "Core": {"en": "Core", "da": "Kerne", "de": "Kern", "es": "Núcleo", "fi": "Ydin", "fr": "Essentiel", "it": "Nucleo", "nb": "Kjerne", "nl": "Kern", "pt-PT": "Essencial", "sv": "Kärna"},
+  "Symbol": {"en": "Symbol", "da": "Symbol", "de": "Symbol", "es": "Símbolo", "fi": "Symboli", "fr": "Symbole", "it": "Simbolo", "nb": "Symbol", "nl": "Symbool", "pt-PT": "Símbolo", "sv": "Symbol"},
+  "Formula": {"en": "Formula", "da": "Formel", "de": "Formel", "es": "Fórmula", "fi": "Kaava", "fr": "Formule", "it": "Formula", "nb": "Formel", "nl": "Formule", "pt-PT": "Fórmula", "sv": "Formel"},
+  "Steps": {"en": "Steps", "da": "Trin", "de": "Schritte", "es": "Pasos", "fi": "Vaiheet", "fr": "Étapes", "it": "Passaggi", "nb": "Trinn", "nl": "Stappen", "pt-PT": "Passos", "sv": "Steg"},
+  "Question": {"en": "Question", "da": "Spørgsmål", "de": "Frage", "es": "Pregunta", "fi": "Kysymys", "fr": "Question", "it": "Domanda", "nb": "Spørsmål", "nl": "Vraag", "pt-PT": "Pergunta", "sv": "Fråga"},
+  "Answer": {"en": "Answer", "da": "Svar", "de": "Antwort", "es": "Respuesta", "fi": "Vastaus", "fr": "Réponse", "it": "Risposta", "nb": "Svar", "nl": "Antwoord", "pt-PT": "Resposta", "sv": "Svar"},
+  "Mistake": {"en": "Mistake", "da": "Fejl", "de": "Fehler", "es": "Error", "fi": "Virhe", "fr": "Erreur", "it": "Errore", "nb": "Feil", "nl": "Fout", "pt-PT": "Erro", "sv": "Misstag"},
+  "Correction": {"en": "Correction", "da": "Rettelse", "de": "Korrektur", "es": "Corrección", "fi": "Korjaus", "fr": "Correction", "it": "Correzione", "nb": "Retting", "nl": "Verbetering", "pt-PT": "Correção", "sv": "Rättelse"},
+  "builds on": {"en": "builds on", "da": "bygger på", "de": "baut auf", "es": "se basa en", "fi": "rakentuu", "fr": "repose sur", "it": "si basa su", "nb": "bygger på", "nl": "bouwt voort op", "pt-PT": "assenta em", "sv": "bygger på"},
+  "is confused with": {"en": "is confused with", "da": "forveksles med", "de": "wird verwechselt mit", "es": "se confunde con", "fi": "sekoitetaan", "fr": "est confondu avec", "it": "si confonde con", "nb": "forveksles med", "nl": "wordt verward met", "pt-PT": "confunde-se com", "sv": "förväxlas med"}
+}

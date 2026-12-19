@@ -7,8 +7,11 @@ Refuses a spec with a dangling key, a relation outside its row's domain or range
 missing required one. Several spec files make one Box (their lists joined), so parts can be filled apart. Images are
 downloaded once into <out-dir>/.images and reused. For the other rooms of the app (the spec's "For every room") it
 writes defined classes, sentences between classes, questions for Ask with what they find, the Stack and the film, and
-holds the Box to its own checks. Usage: build_box.py <spec.json> [more.json …] <out-dir>"""
-import html, json, re, struct, sys, time, urllib.parse, urllib.request, uuid, zipfile
+holds the Box to its own checks. It then says what each room gets against the floor of the Box's size, and which
+texts are short for its level; with --strict a Box under a floor is refused, unless the spec says it goes without
+that room. What a quality gate of the app's Box maker would take out (Souvenance's Design/QualityGates.md) it prints
+as a doubt, for the agent to fix or explain. Usage: build_box.py [--strict] <spec.json> [more.json …] <out-dir>"""
+import html, json, re, struct, sys, time, unicodedata, urllib.parse, urllib.request, uuid, zipfile
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -20,7 +23,7 @@ BEHAVIOURS = ("symmetric", "transitive", "functional")
 QUANTIFIERS = ("some", "only", "value", "atLeast", "atMost", "exactly")
 COMPARISONS = ("is", "less", "more", "between", "contains", "empty")
 KINDS = ("course", "reference", "collection", "research", "talk")
-FIGURES = ("count", "sum", "mean", "median", "min", "max", "deviation")
+FIGURES = ("count", "sum", "mean", "median", "q1", "q3", "min", "max", "deviation")
 # The places a card can go to, as the app's SouvenanceLink names them: a room, and the views a link can ask of it.
 ROOMS = {"connect": ("graph", "table"), "data": ("fields", "charts", "statistics", "rules"), "model": (),
          "box": ("story", "stack", "gallery", "map", "list")}
@@ -29,6 +32,29 @@ NEVER = {"emoji": "🚫", "label": "is never also", "inverse": "is never also", 
 ADDRESS = r"[A-Za-z][A-Za-z0-9+.-]*:\S+"
 # What the last build wrote beyond what build() returns, which stays as it was for the scripts that import it.
 WROTE = {}
+# The rooms of the app a Box is counted in, in the order reported, and the floor of each by the Box's size (SKILL.md
+# §9). A room without a floor here has a rule of its own, said in its line. The numbers were set so that the Elements
+# example Box, the standard for a made Box, passes as a large one, and again on the first Box the skill made to them
+# ("Statistics 1", a medium course): a course on ideas has few days of its own, and an article for most of its concepts.
+ROOM = {"story": "Home › Story", "articles": "Home › Notes", "gallery": "Home › Gallery", "timeline": "Timeline", "map": "Home › Map",
+        "connect": "Connect", "records": "Data › Records", "charts": "Data › Charts", "tables": "Data › Records, tables",
+        "rules": "Data › Rules", "sentences": "Model › Sentences", "never": "Model › is never also", "ask": "Ask", "stack": "Stack",
+        "film": "Film", "learn": "Ask › Learn", "sources": "Sources"}
+SIZES = ("small", "medium", "large")
+FLOORS = {"story": (4, 6, 8), "articles": (8, 20, 40), "gallery": (8, 20, 50), "timeline": (3, 6, 12), "map": (3, 8, 15),
+          "charts": (12, 20, 30), "tables": (1, 2, 2), "rules": (2, 4, 6), "sentences": (2, 3, 3),
+          "ask": (4, 6, 8), "stack": (8, 10, 12), "film": (6, 6, 6)}
+# What a text is at least, by ISCED level (SKILL.md §10): the sentences of a thing's note, the words of an article, of a lesson.
+MEASURES = {1: (1, 60, 120), 2: (2, 120, 200), 3: (3, 200, 300), 4: (3, 250, 350), 5: (3, 250, 350), 6: (4, 350, 500),
+            7: (4, 500, 600), 8: (4, 500, 600)}
+# The names Learn knows a course by, in the app's languages (BoxesCore's BoxDraft.Course.Term): under another name it
+# finds no card.
+COURSE_NAMES = {term: {name.lower() for name in names.values()} for term, names in json.loads(
+    (Path(__file__).resolve().parent.parent / "reference" / "course-names.json").read_text(encoding="utf-8")).items()}
+# The last build's report: its size, kind and level, a line a room, and the texts under their measure.
+REPORT = {}
+# What the last build doubts (`gates`): printed after the counts, and read by the scripts that import it.
+DOUBTS = []
 AGENT = "Souvenance-box-maker/1.0 (https://github.com/souvenance-org/box-maker)"
 UNSAFE = re.compile(r'[/\\:*?"<>|\x00-\x1f]')
 
@@ -133,7 +159,10 @@ def image_size(data):
 def fetch(src, cache, key):
     """An image's bytes: a local path, or a URL downloaded once into the cache (Commons asks for a user agent and slows bulk downloads)."""
     if not src.startswith(("http://", "https://")):
-        return Path(src).read_bytes()
+        try:
+            return Path(src).read_bytes()
+        except OSError:
+            raise SpecError(f"image {key}: {src} is not a file that can be read")
     cached = cache / key
     if cached.exists():
         return cached.read_bytes()
@@ -283,17 +312,24 @@ def compares(op, v, a, b=None):
 
 
 def figure(values, which):
-    """A figure of a column as the app's Statistics gives it: the median between the two middle values, the
-    deviation of a sample (divided by n - 1). None where there is nothing to compute it from."""
+    """A figure of a column as the app's Statistics gives it: a quartile and the median between two neighbours in
+    proportion (a spreadsheet's QUARTILE.INC, Hyndman and Fan's type 7), the deviation of a sample (divided by
+    n - 1). None where there is nothing to compute it from."""
     values = sorted(v for v in values if isinstance(v, (int, float)) and not isinstance(v, bool))
     n = len(values)
     if which == "count":
         return n
     if not n or (which == "deviation" and n < 2):
         return None
+
+    def quantile(p):
+        at = p * (n - 1)
+        below = int(at)
+        return values[below] + (values[min(below + 1, n - 1)] - values[below]) * (at - below)
+
     mean = sum(values) / n
     return {"sum": sum(values), "mean": mean, "min": values[0], "max": values[-1],
-            "median": (values[(n - 1) // 2] + values[n // 2]) / 2,
+            "median": quantile(0.5), "q1": quantile(0.25), "q3": quantile(0.75),
             "deviation": (sum((v - mean) ** 2 for v in values) / (n - 1)) ** 0.5 if n > 1 else None}[which]
 
 
@@ -362,7 +398,13 @@ class Told:
         return n >= v["n"] if part == "atLeast" else n <= v["n"] if part == "atMost" else n == v["n"]
 
 
-def build(spec, out_dir):
+def sentences_in(text):
+    """How many sentences a text has: an end mark and a space end one, unless a small letter follows ("e.g. the mean")."""
+    text = (text or "").strip()
+    return (1 + sum(1 for after in re.findall(r"[.!?][\"')\]]*\s+(\S)", text) if not after.islower())) if text else 0
+
+
+def build(spec, out_dir, strict=False):
     spec = plain(spec)
     box = safe_name(spec["box"])
     stamp = spec.get("date", date.today().isoformat())
@@ -558,6 +600,18 @@ def build(spec, out_dir):
             yield c
             c = parents.get(c)
 
+    def value_source(key, source, where):
+        """A value's source (Format.md, a value's source): the property it is the source of, the item has a value
+        for; where it was read; the day; and the year the value applies to, when given."""
+        if source["property"] not in told.values.get(key, {}):
+            raise SpecError(f"{where}: {key} has no value for {source['property']!r}")
+        if not str(source.get("address", "")).startswith(("http://", "https://")):
+            raise SpecError(f"{where}: a value's source needs the address it was read at")
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(source.get("read", ""))):
+            raise SpecError(f"{where}: a value's source needs the day it was read, YYYY-MM-DD")
+        if "year" in source and not (isinstance(source["year"], int) and not isinstance(source["year"], bool)):
+            raise SpecError(f"{where}: year is a whole number")
+
     # Items.
     for it in spec.get("items", []):
         key, kind, title = it["key"], it["type"], it["title"]
@@ -613,6 +667,8 @@ def build(spec, out_dir):
         elif kind == "data":
             if not it.get("csv"):
                 raise SpecError(f"item {key}: a table needs csv")
+            if it.get("rows") is not None and it["rows"] not in classes:
+                raise SpecError(f"item {key}: rows {it['rows']!r} is not a class")
             add_item(key, kind, title, name + ".csv", it["csv"].rstrip("\n") + "\n", created, **common)
         elif kind == "image":
             if not it.get("src"):
@@ -684,7 +740,11 @@ def build(spec, out_dir):
         if rel == "related" and (faces[0] == ids[y] or faces[1] == ids[x]):
             continue  # the face ties them already; as a relation it reads "The Night Watch ↔ The Night Watch"
         if rel in BUILTIN:
-            edge(x, y, rel, note=extra.get("note"), properties=extra.get("properties"))
+            source = (extra.get("properties") or {}) if rel == "cites" else {}
+            if "property" in source:
+                value_source(x, source, f"relation {e}")
+            # One relation a value: each its own id, as the app's maker writes them.
+            edge(x, y, rel, note=extra.get("note"), properties=extra.get("properties"), via=f"cites/{source['property']}" if "property" in source else None)
             continue
         if rel not in rows_by_key:
             raise SpecError(f"relation {e}: {rel!r} is neither a relation row nor a built-in type")
@@ -875,9 +935,136 @@ def build(spec, out_dir):
 
     extras = ([("questions.json", as_file(questions))] if questions else []) + ([("stack.json", as_file(order))] if order else []) \
         + ([("film.json", as_file([ids[k] for k in spec["film"]]))] if spec.get("film") else [])
+    DOUBTS.clear()
+    DOUBTS.extend(gates(spec, told, isa, classes, parents, definitions, rows_by_key, edges, ids, kind_of_prop, props))
     WROTE.clear()
     WROTE.update({"rules": len(definitions), "sentences": len(spec.get("sentences", [])), "never": len(spec.get("never", [])),
                   "questions": len(questions), "checks held": len(spec.get("checks", []))})
+
+    # --- The report: what each room of the app gets, against the floor of the Box's size (SKILL.md §9). ---
+    without = spec.get("without") or {}
+    for key, why in without.items():
+        if key not in ROOM or not (isinstance(why, str) and why.strip()):
+            raise SpecError(f"without {key!r}: a room of {list(ROOM)}, and why the Box leaves it empty")
+    belong = [k for k in things if isa.get(k)]  # the things: what is told to be of a class
+    # The rows of a table are records of a class the table names (`rows`). They are what Charts compares; they are
+    # not what Connect joins, what a source is asked for one by one, or what a note explains.
+    rowed = {k for it in spec.get("items", []) if it["type"] == "data" and it.get("rows") for k in members(it["rows"])}
+    own = [k for k in belong if k not in rowed]
+    size = spec.get("size") or ("small" if len(own) < 50 else "medium" if len(own) < 140 else "large")
+    if size not in SIZES:
+        raise SpecError(f"size: {size!r} is not one of {list(SIZES)}")
+    column, course = SIZES.index(size), said.get("kind") == "course"
+    by_key = {it["key"]: it for it in spec.get("items", [])}
+    titles = {c["key"]: c["title"] for c in spec.get("classes", [])}
+    articles = [it for it in spec.get("items", []) if it["type"] == "note" and it.get("format") == "rtf"]
+    lessons = guide.get("lessons", [])
+    REPORT.clear()
+    REPORT.update({"size": size, "kind": said.get("kind"), "level": None, "rooms": [], "thin": []})
+
+    def room(key, gets, n=None, ok=None, asked=None):
+        """A line of the report. A room is under its floor when its number is, unless `ok` says how it is judged."""
+        floor = FLOORS[key][column] if key in FLOORS else None
+        REPORT["rooms"].append({"room": key, "name": ROOM[key], "gets": gets, "asked": asked or f"{floor} asked",
+                                "ok": n >= floor if ok is None else ok, "without": without.get(key)})
+
+    def of_type(kind):
+        return sum(1 for k in kinds.values() if k == kind)
+
+    if course:
+        room("story", f"{'Start here and ' if guide.get('start') else ''}{len(lessons)} lessons", asked=f"Start here and {FLOORS['story'][column]} lessons",
+             ok=bool(guide.get("start")) and len(lessons) >= FLOORS["story"][column])
+        room("articles", f"{len(articles)} articles", len(articles))
+    else:
+        room("story", "Start here" if guide.get("start") else "no guide", ok=bool(guide.get("start")), asked="Start here")
+    room("gallery", f"{of_type('image')} pictures", of_type("image"))
+    dated = sum(1 for it in spec.get("items", []) if (it.get("date") or it.get("start")) and it["type"] not in ("link", "image", "data"))
+    room("timeline", f"{dated} things with a day of their own", dated)
+    room("map", f"{of_type('place')} places", of_type("place"))
+    # Connect draws what joins one thing to another: not what a thing is, what it cites or what explains it.
+    among = set(own)
+    between = [(e[0], e[2]) for e in spec.get("edges", [])
+               if e[1] not in ("instance_of", "subclass_of", "cites") and e[0] in among and e[2] in among and e[0] != e[2]]
+    alone = [k for k in own if k not in {k for pair in between for k in pair}]
+    room("connect", f"{len(between)} relations between {len(own)} things" + (f", {len(alone)} with none ({', '.join(alone[:3])}{'…' if len(alone) > 3 else ''})" if alone else ""),
+         ok=len(between) >= len(own) > 0 and len(alone) * 50 <= len(own), asked="as many relations as things, and one thing in fifty at most with none")
+    # A record is only its values, and a table of one column says nothing: a class of five records or more has two
+    # columns that four in five fill. A person, a place, a note and a picture have something of their own to show.
+    bare = []
+    for c in sorted(classes - set(definitions)):
+        direct = [k for k in belong if c in isa[k] and kinds[k] == "record"]
+        columns = sum(1 for name in kind_of_prop if sum(name in told.values[k] for k in direct) * 5 >= len(direct) * 4)
+        if len(direct) >= 5 and columns < 2:
+            bare.append(titles[c])
+    room("records", f"{len(bare)} classes with fewer than two filled columns ({', '.join(bare[:3])}{'…' if len(bare) > 3 else ''})" if bare else "every class of five records or more has two filled columns",
+         ok=not bare, asked="two properties that four records in five have")
+    # Charts and Statistics compare the members of one class: a category to put across, two amounts to plot.
+    sorts = {n for n, kind in kind_of_prop.items() if kind in ("choice", "yes_no")}
+    amounts = {n for n, kind in kind_of_prop.items() if kind in ("integer", "number", "decimal", "money")}
+
+    def compared(k):
+        return any(n in told.values[k] for n in sorts) and sum(n in told.values[k] for n in amounts) >= 2
+
+    most, best = max(((sum(compared(k) for k in members(c)), c) for c in sorted(classes - set(definitions))), default=(0, None))
+    room("charts", f"{most} of {titles[best]} with a choice and two amounts" if most else "no class whose members have a choice and two amounts", most)
+    room("tables", f"{of_type('data')} tables", of_type("data"))
+
+    def narrows(c):
+        """A rule worth having finds some of the class it starts from, and not all of it."""
+        first = definitions[c] if "class" in definitions[c] else (definitions[c].get("and") or [{}])[0]
+        return 0 < len(members(c)) < len(members(first["class"]) if "class" in first else belong)
+
+    ruled = sum(1 for c in definitions if narrows(c))
+    room("rules", f"{ruled} defined classes with some members and not all", ruled)
+    room("sentences", f"{len(spec.get('sentences', []))} sentences", len(spec.get("sentences", [])))
+    # No floor: a count cannot tell "a metal is never a nonmetal" from a pair that is true of any two classes.
+    room("never", f"{len(spec.get('never', []))} pairs", ok=True, asked="no floor")
+    room("ask", f"{len(questions)} questions", len(questions))
+    room("stack", f"{len(order)} Sheets", len(order))
+    filmed = len(spec.get("film", [])) or min(of_type("image"), 6)
+    room("film", f"{filmed} pictures" + ("" if spec.get("film") or not filmed else ", the first by date"), filmed)
+    if course:
+        # Learn deals a card for each of these, as BoxesCore's Learn reads them: by the names alone, in any language.
+        def named(term, name):
+            return name.lower() in COURSE_NAMES[term]
+
+        def answered(term, k):
+            return any(named(term, n) and str(v).strip() for n, v in told.values.get(k, {}).items())
+
+        taught = {k for k in things if any(named("Understood", p["name"]) for c in isa.get(k, ()) for up in lineage(c) for p in props.get(up, []))}
+        exercises = [k for k in things if k not in taught and answered("Question", k) and answered("Answer", k)]
+        mistakes = [k for k in things if k not in taught and answered("Mistake", k) and answered("Correction", k)]
+        why = sum(1 for e in spec.get("edges", []) if e[0] in taught and e[2] in taught and e[1] in rows_by_key
+                  and any(named(term, rows_by_key[e[1]]["label"]) for term in ("builds on", "is confused with")))
+        room("learn", f"{len(taught)} concepts, {len(exercises)} exercises, {len(mistakes)} mistakes, {why} relations to explain",
+             ok=bool(taught and exercises and mistakes and why), asked="some of each, by the names in reference/course-names.json")
+    uncited = [k for k in own if not by_key[k].get("cites")]
+    room("sources", f"{len(own) - len(uncited)} of {len(own)} things cite a source", ok=bool(own) and len(uncited) * 10 <= len(own), asked="nine things in ten")
+
+    # The texts, against what the level asks at least (SKILL.md §10): for the youngest the Box is for.
+    if said.get("level"):
+        REPORT["level"] = max(1, min(said["level"]))
+        sentences, article_words, lesson_words = MEASURES[REPORT["level"]]
+
+        def long(text):
+            return sum(1 for w in (text or "").split() if re.search(r"\w", w))
+
+        for k in own:
+            text = (by_key[k].get("body") or by_key[k].get("note") or "") if kinds[k] == "note" else by_key[k].get("note") or ""
+            n = sentences_in(text)
+            if n < sentences:
+                REPORT["thin"].append(f"the note of {k}: {n} sentences, {sentences} asked")
+        for it in articles:
+            if long(it["body"]) < article_words:
+                REPORT["thin"].append(f"article {it['key']}: {long(it['body'])} words, {article_words} asked")
+        for n, lesson in enumerate(lessons if said.get("kind") != "talk" else [], 1):  # a talk's points are as long as its minutes
+            if long(lesson["body"]) < lesson_words:
+                REPORT["thin"].append(f"lesson {n}: {long(lesson['body'])} words, {lesson_words} asked")
+    if strict:
+        under = [f"{r['name']}: {r['gets']} ({r['asked']})" for r in REPORT["rooms"] if not (r["ok"] or r["without"])]
+        if under or REPORT["thin"]:
+            more = len(REPORT["thin"]) - 8
+            raise SpecError("under its floor: " + "; ".join(under + REPORT["thin"][:8]) + (f"; and {more} more texts" if more > 0 else ""))
 
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -904,26 +1091,151 @@ def build(spec, out_dir):
     return target, counts, len(edges), sum("value" not in r for r in rows), sum("value" in r for r in rows), loose
 
 
+def gates(spec, told, isa, classes, parents, definitions, rows_by_key, edges, ids, kind_of_prop, props):
+    """What a quality gate of the app's Box maker would take out (Souvenance's Design/QualityGates.md, 18 December
+    2026), as doubts: the build goes on, and the agent fixes each or says why at hand-over. Plain code only."""
+    doubts, items = [], spec.get("items", [])
+    things = [it for it in items if isa.get(it["key"])]
+    by_class = {}
+    for it in things:
+        for c in isa[it["key"]]:
+            while c:
+                by_class.setdefault(c, []).append(it)
+                c = parents.get(c)
+
+    def fold(t):
+        return "".join(ch for ch in unicodedata.normalize("NFKD", t.casefold()) if not unicodedata.combining(ch))
+
+    titles = {c["key"]: c["title"] for c in spec.get("classes", [])}
+    # Gate 1: a word of the model that no relation uses.
+    used = {e.get("relation") for e in edges}
+    doubts += [f"gate 1, unused: no relation says {r['label']!r}" for k, r in rows_by_key.items() if r["id"] not in used]
+    # Gate 5: a class with no members, told or defined.
+    doubts += [f"gate 5, no members: class {titles[c]!r}" for c in classes if c not in definitions and c not in by_class]
+    # Gate 2: a kind posing as a thing, its class's name in its title ("Koffieplantage in schaduw"); or a thing made
+    # from a class's name around another ("Koffieplantages in Brazilië"); and a thing no source is cited for.
+    names = [fold(t) for t in titles.values() if len(t) > 3]
+    cited = {e[0] for e in spec.get("edges", []) if len(e) >= 3 and e[1] == "cites"}
+    # The rows of a table cite it, not a page each (the report's Sources leaves them out too).
+    rowed = {it["rows"] for it in items if it["type"] == "data" and it.get("rows")}
+    for it in things:
+        title = fold(it["title"])
+        rest = [w for w in title.split() if not any(n in w for n in names)]
+        # "The Moon" is one: what is left beside the class's name must be a word of its own.
+        if not it.get("iri") and len(rest) < len(title.split()) and any(len(w) > 3 for w in rest) and not any(ch.isdigit() for ch in title):
+            doubts.append(f"gate 2, a kind or a phrase: {it['key']} {it['title']!r} holds a class's name: a subclass, a choice, or the thing it names")
+        if not it.get("cites") and it["key"] not in cited and not isa[it["key"]] & rowed:
+            doubts.append(f"gate 2, no source: {it['key']} {it['title']!r} cites nothing")
+    # Duplicates: one thing twice, by its name elsewhere or its title.
+    seen = {}
+    for it in items:
+        for mark in filter(None, (it.get("iri"), "title:" + fold(it["title"]) if isa.get(it["key"]) else None)):
+            if mark in seen:
+                doubts.append(f"duplicate: {it['key']} and {seen[mark]} are one thing ({mark.removeprefix('title:')})")
+            seen.setdefault(mark, it["key"])
+    # Gate 3: a word that joins nearly every pair of its two classes says nothing of any one ("diplomatieke relatie").
+    # Only relations between members count (a sentence joins the classes themselves), and a class of fewer than five
+    # cannot tell: each worked example using one of two data sets is half the pairs, and every link true.
+    for k, r in rows_by_key.items():
+        domain, range_ = ({ids[it["key"]] for it in by_class.get(r[c], [])} if r[c] else set() for c in ("domainKey", "rangeKey"))
+        if min(len(domain), len(range_)) < 5:
+            continue
+        n = sum(e.get("relation") == r["id"] and e["from"] in domain and e["to"] in range_ for e in edges)
+        pairs = len(domain) * len(range_)
+        if n >= 10 and n > pairs / 2:
+            doubts.append(f"gate 3, too dense: {r['label']!r} joins {n} of {pairs} pairs")
+    # Gate 4: a day on 1 January, which is often a year written as a day; give the year as the source does.
+    jan = [it["key"] for it in items if str(it.get("date") or it.get("start") or "")[5:10] == "01-01"]
+    jan += [f"{it['key']}.{n}" for it in items for n, v in it.get("properties", {}).items() if kind_of_prop.get(n) == "date" and str(v)[5:10] == "01-01"]
+    if jan:
+        doubts.append(f"gate 4, 1 January: {', '.join(jan[:8])}{' …' if len(jan) > 8 else ''}: the day itself, or only the year?")
+    # Gate 6: a number a thousand times off its class's median is often a unit's mistake, and a day to come a slip; not
+    # a value with a source of its own. And a symmetric word told from both ends, which shows twice.
+    own_source = {(e[0], (e[3].get("properties") or {}).get("property")) for e in spec.get("edges", []) if len(e) > 3 and e[1] == "cites"}
+    today = date.today().isoformat()
+    for c, ps in props.items():
+        for p in ps:
+            held = {it["key"]: told.values[it["key"]][p["name"]] for it in by_class.get(c, []) if p["name"] in told.values.get(it["key"], {})}
+            amounts = {k: v for k, v in held.items() if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0}
+            middle = sorted(amounts.values())[len(amounts) // 2] if len(amounts) >= 4 else None
+            off = [k for k, v in amounts.items() if middle and not middle / 1000 < v < middle * 1000]
+            if len(off) > max(1, len(amounts) / 20):
+                off = []  # no slip of one or two: the quantity itself spans that much, as the elements' densities do
+            if p["value"] == "date":
+                off += [k for k, v in held.items() if isinstance(v, str) and v[:10] > today and v[:1].isdigit()]
+            off = [k for k in off if (k, p["name"]) not in own_source]
+            if off:
+                doubts.append(f"gate 6, implausible: {p['name']!r} of {', '.join(off[:8])}{' …' if len(off) > 8 else ''}: the unit, or the day?")
+    told_pairs = {(e["relation"], e["from"], e["to"]) for e in edges if e.get("relation")}
+    for r in rows_by_key.values():
+        twice = sum(1 for word, x, y in told_pairs if word == r["id"] and x < y and (word, y, x) in told_pairs) if r.get("symmetric") else 0
+        if twice:
+            doubts.append(f"gate 6, told twice: {r['label']!r} reads the same both ways and joins {twice} pair{'s' if twice > 1 else ''} from both ends")
+    # Gate 5: a property filled for less than 40% of its class (the app's tuned share: half the elements have no
+    # electron affinity, and the property is worth having); in a class of one or two, where a share says
+    # little, one filled for none.
+    for c, ps in props.items():
+        members = by_class.get(c, [])
+        for p in ps if members else ():
+            filled = sum(p["name"] in it.get("properties", {}) for it in members)
+            if filled < 0.4 * len(members) if len(members) >= 3 else not filled:
+                doubts.append(f"gate 5, thin: {p['name']!r} is filled for {filled} of {len(members)} {titles.get(c, c)}")
+    # And a class with members but no property, its own or a kind's above it: nothing to sort or compare them by.
+    # Tables are left out: a data item's columns are its values.
+    for c in classes:
+        line, up = [], c
+        while up and up not in line:
+            line.append(up)
+            up = parents.get(up)
+        members = by_class.get(c, [])
+        if members and c not in definitions and not any(props.get(k) for k in line) and any(it["type"] != "data" for it in members):
+            doubts.append(f"gate 5, bare: class {titles.get(c, c)!r} has {len(members)} member{'s' if len(members) > 1 else ''} and no property")
+    # Gate 8: notes that open alike, and notes that only say the title.
+    notes = [it["note"].strip() for it in items if it.get("note") and it["type"] != "link"]
+    openings = {}
+    for n in notes:
+        opening = " ".join(n.split()[:3]).casefold()
+        openings[opening] = openings.get(opening, 0) + 1
+    if len(notes) >= 5:
+        doubts += [f"gate 8, filler: {k!r} opens {v} of {len(notes)} notes" for k, v in openings.items() if v > 0.2 * len(notes) and v >= 3]
+    doubts += [f"gate 8, repeats: {it['key']}'s note only says its title" for it in items
+               if it.get("note") and fold(it["note"].strip(" .")) == fold(it["title"])]
+    return doubts
+
+
 def _refuse(message):
     raise SpecError(message + ' (mark the relation {"loose": true} if that is on purpose)')
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3:
+    strict, paths = "--strict" in sys.argv, [a for a in sys.argv[1:] if a != "--strict"]
+    if len(paths) < 2:
         sys.exit(__doc__)
     try:
         specs = []
-        for p in sys.argv[1:-1]:
+        for p in paths[:-1]:
             spec = json.load(open(p, encoding="utf-8"))
             for it in spec.get("items", []):  # an image file is found beside its spec
                 if it.get("src") and not it["src"].startswith(("http://", "https://")):
                     it["src"] = str(Path(p).parent / it["src"])
             specs.append(spec)
         spec = merge(specs)
-        target, counts, n_edges, n_words, n_props, loose = build(spec, sys.argv[-1])
+        target, counts, n_edges, n_words, n_props, loose = build(spec, paths[-1], strict)
     except (SpecError, KeyError, ValueError) as e:
         sys.exit(f"refused: {e!r}" if isinstance(e, KeyError) else f"refused: {e}")
     more = "".join(f", {n} {what}" for what, n in WROTE.items() if n)
     print(f"{target}: {', '.join(f'{n} {k}' for k, n in sorted(counts.items()))}; {n_edges} relations, {n_words} words, {n_props} properties{more}")
     for message in loose:
         print(f"loose end, on purpose: {message}")
+    print(f"rooms of a {REPORT['size']} {'course' if REPORT['kind'] == 'course' else 'Box'}:")
+    for r in REPORT["rooms"]:
+        verdict = "left out: " + r["without"] if r["without"] else "ok" if r["ok"] else "under: " + r["asked"]
+        print(f"  {r['name']:<24}{r['gets']}  --  {verdict}")
+    if REPORT["level"]:
+        print(f"texts for ISCED {REPORT['level']}: {len(REPORT['thin'])} under their measure")
+        for text in REPORT["thin"][:12]:
+            print(f"  {text}")
+        if len(REPORT["thin"]) > 12:
+            print(f"  and {len(REPORT['thin']) - 12} more")
+    for message in DOUBTS:
+        print(f"doubt: {message}")
