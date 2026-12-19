@@ -11,7 +11,10 @@ skill, `reference/spec.md` the spec it fills in, `scripts/build_box.py` builds a
   read it with the core: `BOX_MAKER_CHECK=<path>/"Box maker rooms.mem" swift test --filter BoxMakerTests`.
 - A sample whose items changed is built into an empty folder and copied over the committed `.mem`: built over the old
   one, the changed items get today as `modified`, and the workflow's fresh build then differs from what is committed.
-- `spec.md`'s *without, and the report* is not built yet: `../Souvenance/Design/BoxMaker.md` §10 is the brief.
+- The floors of the report (`FLOORS` and the rules beside it in `build_box.py`, `SKILL.md` §9) and the measures of a
+  text (`MEASURES`, §10) are said twice: change them in both. `../Souvenance/Design/BoxMaker.md` §10 is the brief.
+- `reference/course-names.json` holds the names the app's Learn knows a course by (`BoxDraft.Course.Term`, its words in
+  BoxesCore's `Localizable.xcstrings`). `BoxMakerTests` fails when the two differ.
 - `../Souvenance/Scripts/birds-box.py`, `elements-box.py` and `box_extras.py` import `build_box`: keep its names.
 - After changing `SKILL.md`, ask for the three Boxes of `evals/prompts.md` and check them as it says. It is not part
   of the skill: leave `evals/` out of a package.

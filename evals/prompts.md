@@ -58,6 +58,7 @@ What it says. Take five facts with a date or a number:
 - [ ] Every figure in a worked example, an article or a lesson is held by a `check`, or by the script it names at
       hand-over (§5, step 6). Compute two of them again.
 - [ ] The Box goes `without` the Map, and Start here says so (§9).
+- [ ] The report's Ask › Learn line counts every concept, exercise and mistake, and the *builds on* relations (§3).
 - [ ] No concept is there that no syllabus has, however well known (§2).
 
 **3. Tuinvogels**
