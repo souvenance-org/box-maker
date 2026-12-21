@@ -8,6 +8,7 @@ It asks who the Box is for, shows you the model (the kinds of things, the words 
 carry), and when you say so fills it from the web and from pages you give it, with every fact cited and a sample of
 images from Wikimedia Commons. The result is a `.mem` file: open it on an iPhone, iPad or Mac and it unpacks as a Box.
 The format it writes: [doi:10.5281/zenodo.25497075](https://doi.org/10.5281/zenodo.25497075).
+Cite as: Bas Meijer, *box-maker*, Zenodo, [doi:10.5281/zenodo.25502909](https://doi.org/10.5281/zenodo.25502909) (all versions).
 
 ## Install
 

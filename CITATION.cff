@@ -8,6 +8,7 @@ authors:
     family-names: Meijer
     affiliation: Sunshine IT
     orcid: "https://orcid.org/0009-0000-7483-5228"
+doi: "10.5281/zenodo.25502909"
 license: MIT
 repository-code: "https://github.com/souvenance-org/box-maker"
 url: "https://sunshine-it.eu/souvenance/"
@@ -19,6 +20,9 @@ keywords:
   - linked data
   - Souvenance
 identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25502909"
+    description: "box-maker, all versions (Zenodo concept DOI)"
   - type: doi
     value: "10.5281/zenodo.25497075"
     description: "The Box format: a Souvenance Box, the format box-maker writes"
