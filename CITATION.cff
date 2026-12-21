@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use box-maker, please cite it as below."
+type: software
+title: box-maker
+abstract: "An agent skill, in the open Agent Skills format, that makes a Souvenance Box (.mem) about any topic: a domain model, the things in it and course material, researched on the web with every fact cited."
+authors:
+  - given-names: Bas
+    family-names: Meijer
+    affiliation: Sunshine IT
+    orcid: "https://orcid.org/0009-0000-7483-5228"
+license: MIT
+repository-code: "https://github.com/souvenance-org/box-maker"
+url: "https://sunshine-it.eu/souvenance/"
+keywords:
+  - agent skill
+  - knowledge graph
+  - domain model
+  - open educational resources
+  - linked data
+  - Souvenance
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25497075"
+    description: "The Box format: a Souvenance Box, the format box-maker writes"
+  - type: doi
+    value: "10.5281/zenodo.25501992"
+    description: "box-cli, all versions, which adds the RO-Crate export to a Box box-maker makes"
