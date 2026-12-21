@@ -24,7 +24,7 @@ identifiers:
     value: "10.5281/zenodo.25502909"
     description: "box-maker, all versions (Zenodo concept DOI)"
   - type: doi
-    value: "10.5281/zenodo.25497075"
+    value: "10.5281/zenodo.25497074"
     description: "The Box format: a Souvenance Box, the format box-maker writes"
   - type: doi
     value: "10.5281/zenodo.25501992"
